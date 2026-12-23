@@ -53,6 +53,7 @@ Update this section when it changes.
 - A topic's HTML is only built when the feed needs it, and far-off canvases are freed. Keep it that way: 1,000 at once would kill a phone.
 - The feed (`choose` in `app.js`) scores every topic on level, what you've just finished, what you skip or like, review timing and variety. The same subject never comes twice in a row.
 - "Done" means 60% of cards read, 2 of 3 quiz questions right, or "I know this".
+- Save and ? buttons on each topic are stored in `inside-things-marks` as `{save:{id:time},ask:{id:time}}`. The Saved button in the bar lists both. The owner may later connect an API to ask follow-up questions about the ? ones.
 - Capitals come back after about 10 minutes, then 1, 3, 7, 21 and 60 days. A miss starts again.
 - `flags.webp` is one picture, 15 flags a row, in country name order. Adding or renaming a country shifts them all.
 
@@ -64,7 +65,7 @@ Update this section when it changes.
 `node context/check.js ids` lists every topic, so you can avoid repeats.
 
 ## Never change
-- **Topic ids or the saved-progress keys** (`inside-things-seen`, `-quiz`, `-mind`, `-app`, `-caps`, `-find` in localStorage). Progress would be lost. The check compares against `context/ids.txt`.
+- **Topic ids or the saved-progress keys** (`inside-things-seen`, `-quiz`, `-mind`, `-app`, `-caps`, `-find`, `-marks` in localStorage). Progress would be lost. The check compares against `context/ids.txt`.
 - The order of cards or quiz questions in an existing topic, for the same reason.
 - The rule that nothing loads from another site. It has to work with no signal.
 

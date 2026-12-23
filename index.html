@@ -21,7 +21,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-he
 header{flex:none;display:flex;align-items:center;background:#0c0c0e;color:#fff;padding:0 4px 0 16px}
 header h1{font-size:23px;flex:1;white-space:nowrap}header button{font-weight:500;white-space:nowrap}
 </style>
-<header><h1>Inside things</h1><button id="crs">Courses</button><button id="quizall">Quiz</button><button id="all">Search</button><button id="wld">World</button></header>
+<header><h1>Inside things</h1><button id="crs">Courses</button><button id="quizall">Quiz</button><button id="svd">Saved</button><button id="all">Search</button><button id="wld">World</button></header>
 <div id="flt" hidden><span></span><button>Clear</button></div>
 <style>
 #flt{display:flex;align-items:center;justify-content:space-between;background:#ffd84a;color:#17161f;padding-left:16px;font-weight:600}#flt[hidden]{display:none}#flt button{min-height:36px}
@@ -71,6 +71,14 @@ dialog>div{display:flex;align-items:center;background:#0c0c0e;color:#fff;padding
 #cl .lv{background:none;color:var(--ink);padding:6px 0 12px;border-radius:0;border-bottom:1.5px solid var(--line)}#cl .lv p{color:var(--soft)}#cl .lv .pg{color:#1b7f5a}#cl .lv>div{gap:6px;flex-wrap:wrap}#cl .lv [data-s]{padding:0 12px;font-size:15px}
 </style>
 <dialog id="cd" aria-label="Courses"><div><h2>Learn</h2><button id="cx">Close</button></div><section id="tabs"><button data-t="c">Courses</button><button data-t="l">My level</button></section><section id="cl"></section></dialog>
+<style>
+.nav .mk{width:44px;padding:0;flex:none;border-radius:8px;display:grid;place-items:center}.mk svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.nav .mk[aria-pressed=true]{background:var(--ink);color:var(--bg)}.mk[aria-pressed=true] .bm{fill:currentColor}
+.toast{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:#0c0c0e;color:#fff;border-radius:8px;padding:9px 14px;font-weight:600;line-height:1.25;text-align:center;pointer-events:none;z-index:1}
+#stabs{padding:12px 16px 0;display:flex;gap:6px}#stabs button{border:1.5px solid var(--line);border-radius:22px;padding:0 14px;font-weight:600}#stabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#sl{padding:12px 0 40px}#sl .note{padding:0 16px;color:var(--soft);max-width:40em}#sl .big{--a:#1b45b8;margin:12px 16px 0}#sl ul{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}#sl li{display:flex;align-items:stretch;background:var(--f);color:var(--i)}
+#sl li button:first-child{flex:1;text-align:left;padding:12px 0 12px 16px;min-height:78px}#sl b{display:block;font:600 27px/1.05 "Barlow Condensed","Arial Narrow",sans-serif}#sl em{display:block;font-style:normal;margin:3px 0 4px;line-height:1.25}#sl small{opacity:.8;font-size:14px}#sl .rm{flex:none;font-size:14px;font-weight:600;text-decoration:underline;padding:0 16px}
+</style>
+<dialog id="sd" aria-label="Saved"><div><h2>Saved</h2><button id="sx">Close</button></div><section id="stabs"><button data-t="save"></button><button data-t="ask"></button></section><section id="sl"></section></dialog>
 <dialog id="qz" aria-label="Quiz"><div><h2 id="qt">Quiz</h2><button id="qx">Close</button></div><section id="qb" aria-live="polite"></section></dialog>
 <style>
 #wld em{display:inline-block;background:#ffd84a;color:#17161f;border-radius:10px;font:600 12px/20px Barlow,sans-serif;min-width:20px;padding:0 5px;margin-left:5px;text-align:center}

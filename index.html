@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Inside things</title>
+<meta name="description" content="A feed of over 1,000 interactive topics that shows how things work.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c0c0e"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Inside things"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17181b);--ink:light-dark(#15161a,#f3f2ee);--soft:light-dark(#5a5c64,#a9abb3);--line:light-dark(#dcdce0,#3a3c43)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:600;line-height:1.05;margin:0}
+p{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;padding:0 12px}
+:focus-visible{outline:3px solid #2f7bff;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{flex:none;display:flex;align-items:center;background:#0c0c0e;color:#fff;padding:0 4px 0 16px}
+header h1{font-size:23px;flex:1;white-space:nowrap}header button{font-weight:500;white-space:nowrap}
+</style>
+<header><h1>Inside things</h1><button id="crs">Courses</button><button id="quizall">Quiz</button><button id="all">Search</button><button id="wld">World</button></header>
+<div id="flt" hidden><span></span><button>Clear</button></div>
+<style>
+#flt{display:flex;align-items:center;justify-content:space-between;background:#ffd84a;color:#17161f;padding-left:16px;font-weight:600}#flt[hidden]{display:none}#flt button{min-height:36px}
+#feed{flex:1;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;min-height:0}
+#feed>section{height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);background:var(--f);color:var(--i);position:relative}
+.head{padding:10px 16px 0}.head h2{font-size:clamp(34px,8.6vw,52px)}.head p{max-width:34em;line-height:1.3}.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-10px -12px -6px 0}.top small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.top .kn{flex:none;font-size:14px;font-weight:600;text-decoration:underline;padding:0 12px}.kn[hidden]{display:none}.head small{display:block;line-height:44px;font-size:14px;font-weight:600;opacity:.85}
+.stage{position:relative;min-height:0}.stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.panel{background:var(--bg);color:var(--ink);padding:4px 0 6px}
+.pull{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:4px 4px 0 16px;font-weight:500;column-gap:8px}
+.pull label{line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pull output{font-weight:600}
+.pull input{grid-column:1;height:34px;accent-color:var(--a);margin:0;width:100%}.pull button{grid-column:2;grid-row:1/3}
+.cards{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;height:164px}.cards::-webkit-scrollbar{display:none}
+.cards article{flex:0 0 100%;scroll-snap-align:start;padding:0 16px;overflow-y:auto}
+.cards h3{font-size:25px;margin-bottom:4px}.eq{font-weight:600;font-size:18px;line-height:1.35;margin-bottom:6px}
+.big{background:var(--a);color:#fff;font-weight:600;border-radius:6px;margin-top:10px;padding:0 18px}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:0 4px;color:var(--soft)}
+.nav button{color:var(--ink);font-weight:600}.nav button:disabled{opacity:.3}
+@media(max-height:640px){.cards{height:132px}.head p{display:none}}
+@media(min-width:900px){#feed>section{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 400px}.head{padding:24px 32px 0}.panel{grid-column:2;grid-row:1/3;display:flex;flex-direction:column;justify-content:center;padding:16px 12px}.cards{height:300px;font-size:18px}.cards h3{font-size:34px;margin-bottom:8px}.eq{font-size:22px}}
+#fail{padding:16px;background:#ffe08a;color:#222}
+dialog{border:0;padding:0;margin:0;max-width:none;max-height:none;width:100%;height:100%;background:var(--bg);color:var(--ink)}
+dialog>div{display:flex;align-items:center;background:#0c0c0e;color:#fff;padding:0 4px 0 16px;position:sticky;top:0;z-index:2}dialog>div h2{flex:1;font-size:23px}
+</style>
+<p id="fail" hidden>The 3D models couldn't start in this browser. Everything else still works.</p>
+<main id="feed"></main>
+<style>
+.tools{padding:12px 16px 4px;display:grid;gap:10px}.tools input{font:inherit;height:46px;padding:0 12px;border:1.5px solid var(--soft);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}.chips button{flex:none;border:1.5px solid var(--line);border-radius:22px;padding:0 14px;font-weight:500}.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#sum{color:var(--soft)}#go,#rand{justify-self:start;margin:0}#rand{outline:1.5px solid var(--line)}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));margin-top:10px}
+#list button{background:var(--f);color:var(--i);text-align:left;padding:12px 16px;min-height:78px}
+#list b{display:block;font:600 27px/1.05 "Barlow Condensed","Arial Narrow",sans-serif}#list button:focus-visible{outline-offset:-4px}#list em{display:block;font-style:normal;margin:3px 0 4px;line-height:1.25}#list mark{background:none;color:inherit;font-weight:600;text-decoration:underline}#list small{opacity:.8;font-size:14px}#list .fl{float:right;margin:2px 0 6px 12px}
+#past{display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--soft)}#past button{border:1.5px solid var(--line);border-radius:22px;padding:0 14px;font-weight:500;color:var(--ink)}#past .x{border:0;text-decoration:underline;padding:0 6px}#dlg.q #lev,#dlg.q #tagc,#dlg.q #rand,#dlg.q #past{display:none}#dlg.q .tools{grid-template-columns:auto 1fr;align-items:center}#dlg.q .tools>*{grid-column:1/-1}#dlg.q #go:not([hidden]){grid-column:2;grid-row:3;justify-self:end;min-height:40px}#dlg.q #sum:has(~#go:not([hidden])){grid-column:1;grid-row:3}
+#more button{display:flex;width:100%;align-items:center;gap:10px;text-align:left;padding:8px 16px;min-height:54px;border-bottom:1px solid var(--line)}#more span{flex:1}#more b{display:block}#more i{font-style:normal;font-weight:600}
+</style>
+<dialog id="dlg" aria-label="Search"><div><h2>Search</h2><button id="close">Close</button></div><section class="tools"><input id="find" type="search" placeholder="Try coffee, Einstein or Tokyo" aria-label="Search topics" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><div id="past"></div><section class="chips" id="subj" aria-label="Subject"></section><section class="chips" id="lev" aria-label="Level"></section><section class="chips" id="tagc" aria-label="Tag"></section><p id="sum"></p><button class="big" id="rand" style="--a:#17161f">Surprise me</button><button class="big" id="go" style="--a:#1b45b8"></button></section><section id="more"></section><section id="list"></section></dialog>
+<style>
+#qz section{max-width:640px;margin:0 auto;padding:22px 16px 40px;display:grid;gap:12px}#qz h3{font-size:30px}#qz .o{border:2px solid var(--line);border-radius:8px;text-align:left;padding:12px 14px;min-height:54px;font-weight:500}
+#qz .o.y{background:#0a7a52;border-color:#0a7a52;color:#fff}#qz .o.n{background:#b3261e;border-color:#b3261e;color:#fff}#qz .from{color:var(--soft)}#qz .big{justify-self:start;--a:#1b45b8}#qz .bar{height:6px;background:var(--line)}#qz .bar i{display:block;height:100%;background:#1b45b8}
+#qz ul{list-style:none;margin:0;padding:0}#qz li button{padding:0;font-weight:600;text-decoration:underline;text-align:left}
+</style>
+<style>
+#tabs{padding:12px 16px 0;display:flex;gap:6px}#tabs button,#cl [data-s]{border:1.5px solid var(--line);border-radius:22px;padding:0 14px;font-weight:600}#tabs button[aria-pressed=true],#cl [data-s][aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#cl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:10px;padding:10px 16px 40px;align-items:start}#cl .note{grid-column:1/-1;color:var(--soft)}
+#cl article{background:var(--f);color:var(--i);border-radius:8px;padding:14px 16px}#cl h3{font-size:28px}#cl .pg{height:6px;background:color-mix(in srgb,currentColor 25%,transparent);margin:10px 0}#cl .pg i{display:block;height:100%;background:currentColor}
+#cl article>div{display:flex;align-items:center;gap:12px;font-weight:600}#cl .cg{background:var(--i);color:var(--f);border-radius:6px;padding:0 20px;font-weight:600}#cl summary{padding:12px 0 2px;font-weight:600;cursor:pointer}#cl ol{margin:0;padding-left:26px}#cl li button{text-align:left;padding:0;min-height:40px;text-decoration:underline}
+#cl .lv{background:none;color:var(--ink);padding:6px 0 12px;border-radius:0;border-bottom:1.5px solid var(--line)}#cl .lv p{color:var(--soft)}#cl .lv .pg{color:#1b7f5a}#cl .lv>div{gap:6px;flex-wrap:wrap}#cl .lv [data-s]{padding:0 12px;font-size:15px}
+</style>
+<dialog id="cd" aria-label="Courses"><div><h2>Learn</h2><button id="cx">Close</button></div><section id="tabs"><button data-t="c">Courses</button><button data-t="l">My level</button></section><section id="cl"></section></dialog>
+<dialog id="qz" aria-label="Quiz"><div><h2 id="qt">Quiz</h2><button id="qx">Close</button></div><section id="qb" aria-live="polite"></section></dialog>
+<style>
+#wld em{display:inline-block;background:#ffd84a;color:#17161f;border-radius:10px;font:600 12px/20px Barlow,sans-serif;min-width:20px;padding:0 5px;margin-left:5px;text-align:center}
+#wb{max-width:640px;margin:0 auto;padding:12px 16px 40px;display:grid;gap:12px}#wb .gl{height:min(52vh,360px);background:#0f2f40;border-radius:8px;overflow:hidden}#wb .gl.sm{height:min(34vh,250px)}#wb canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#wb .wi{display:flex;align-items:center;gap:12px;min-height:46px;line-height:1.25}#wb .wi span{flex:1}#wb .wi button{border:1.5px solid var(--line);border-radius:6px;font-weight:600}
+.fl{display:inline-block;flex:none;background:url(flags.webp);box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+#wb .chips button{white-space:nowrap}#wb .pg{height:8px;background:var(--line)}#wb .pg i{display:block;height:100%;background:#157a45}#wb .bar{height:6px;background:var(--line)}#wb .bar i{display:block;height:100%;background:#157a45}
+#wb .big{--a:#157a45;margin:0;min-height:50px}#wb .two{background:none;color:var(--ink);outline:1.5px solid var(--line)}#wb .md{display:flex;gap:6px}#wb .md button{flex:1;border:1.5px solid var(--line);border-radius:22px;font-weight:600;padding:0 8px}#wb .md button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#wb summary{padding:10px 0;font-weight:600;cursor:pointer}#wb .hd2 button{font-weight:600;text-decoration:underline;padding:0}#wb .wl{list-style:none;margin:0;padding:0}#wb .wl button{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:6px 0;border-bottom:1px solid var(--line);line-height:1.2}#wb .wl span{flex:1}#wb .wl b{flex:1;font-weight:600}#wb .wl em{flex:none;width:12px;height:12px;border-radius:50%}#wb .wl.hid button:not(.sh) b{color:transparent;background:var(--line);border-radius:4px}
+#wb .src{color:var(--soft);font-size:14px}#wb h3{font-size:36px}#wb .qh{display:flex;align-items:center;gap:14px}#wb .cap{margin-top:-8px}#wb .os{display:grid;grid-template-columns:1fr 1fr;gap:8px}#wb .o{border:2px solid var(--line);border-radius:8px;min-height:58px;padding:8px 10px;font-weight:600;line-height:1.15}#wb .o.y{background:#0a7a52;border-color:#0a7a52;color:#fff}#wb .o.n{background:#b3261e;border-color:#b3261e;color:#fff}#wb .yn{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:420px){header{gap:0}header h1{font-size:17px;white-space:nowrap}header button{padding:0 7px;font-size:14px}}
+</style>
+<dialog id="wd" aria-label="World and capitals"><div><h2 id="wt">World</h2><button id="wx">Close</button></div><section id="wb"></section></dialog>
+<link rel="stylesheet" href="app.css"><script src="shell.js"></script>
+<script src="three.min.js"></script>
+<script src="machines.js"></script>
+<script src="space3d.js"></script>
+<script src="bio3d.js"></script>
+<script src="everyday3d.js"></script>
+<script src="sim.js"></script>
+<script src="quantum.js"></script>
+<script src="relativity.js"></script>
+<script src="space.js"></script>
+<script src="physics.js"></script>
+<script src="maths.js"></script>
+<script src="chemistry.js"></script>
+<script src="biology.js"></script>
+<script src="computing.js"></script>
+<script src="psychology.js"></script>
+<script src="earth.js"></script>
+<script src="ai.js"></script>
+<script src="everyday.js"></script>
+<script src="scenes.js"></script>
+<script src="geo.js"></script>
+<script src="world.js"></script>
+<script src="01-food.js"></script>
+<script src="02-money.js"></script>
+<script src="03-words.js"></script>
+<script src="04-mixed.js"></script>
+<script src="05-machines.js"></script>
+<script src="06-body.js"></script>
+<script src="07-ai.js"></script>
+<script src="08-economics.js"></script>
+<script src="09-business.js"></script>
+<script src="10-ideas.js"></script>
+<script src="11-nature.js"></script>
+<script src="12-computing.js"></script>
+<script src="13-physics.js"></script>
+<script src="14-space.js"></script>
+<script src="15-maths.js"></script>
+<script src="16-chemistry.js"></script>
+<script src="17-psychology.js"></script>
+<script src="18-earth.js"></script>
+<script src="19-machines.js"></script>
+<script src="20-food-words-money.js"></script>
+<script src="21-more.js"></script>
+<script src="22-mixed.js"></script>
+<script src="23-philosophy.js"></script>
+<script src="24-science-history.js"></script>
+<script src="courses.js"></script>
+<script src="search.js"></script>
+<script src="app.js"></script>
+<script>__panel(__t)</script>
+<script src="capitals.js"></script>
+</body></html>

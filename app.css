@@ -20,8 +20,8 @@ header button svg{display:none}header button{opacity:.72}header [aria-current]{o
 #set>section{padding:16px;display:grid;gap:22px;max-width:640px}#set h3{font-size:26px;margin-bottom:8px}#set p{color:var(--soft)}
 #set .r{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}#set .r button{border:1.5px solid var(--line);border-radius:22px;padding:0 16px;font-weight:600}#set .r button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 @media(max-width:899px){
- header{order:9;padding:0 0 env(safe-area-inset-bottom);justify-content:space-around}header nav{flex:1}header h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
- header button{flex:1;position:relative;min-height:56px;padding:8px 0 5px;font-size:13px;font-weight:600;display:grid;justify-items:center;gap:2px;line-height:1}header [aria-current]{box-shadow:inset 0 3px #ffd84a}header [aria-current] svg{stroke-width:2.6}#wld em{position:absolute;left:calc(50% + 6px);top:3px;margin:0}header button svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+ #sb{padding:8px 12px 10px}header{order:9;padding:0 0 env(safe-area-inset-bottom);justify-content:space-around}header nav{flex:1}header h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ header button{flex:1;position:relative;min-height:56px;padding:8px 0 5px;font-size:13px;font-weight:600;display:grid;justify-items:center;gap:2px;line-height:1}header [aria-current]{box-shadow:inset 0 3px #ffd84a}header [aria-current] svg{stroke-width:2.6}header button svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
  .cards{height:min(calc(164px*var(--z,1)*var(--z,1)),44vh)}
  .panel{position:relative}
  .shut .cards,.shut .nav>:not(.rd,.mk){display:none}
@@ -29,6 +29,6 @@ header button svg{display:none}header button{opacity:.72}header [aria-current]{o
  body:not(.shut) .hd{display:block;position:absolute;right:0;top:50px;z-index:1;font-weight:600;color:var(--soft);font-size:15px;padding:0 16px}
  .cards h3{padding-right:64px}
  dialog[open]{display:flex;flex-direction:column}dialog>div{order:9;margin-top:auto;top:auto;bottom:0;padding:4px 4px calc(4px + env(safe-area-inset-bottom)) 16px;flex:none}dialog>div button{font-weight:600;background:#fff;color:#0c0c0e;border-radius:8px;margin-right:8px;padding:0 20px}
- .pg:not(.trial)>div{order:0;margin:0;top:0;bottom:auto;padding:0 4px 0 16px;min-height:48px}.pg:not(.trial)>div button{background:none;color:#fff;margin:0;padding:0 12px}.pg:not(.trial)>div .sr{padding:0}.pg:not(.trial,.in,.sub)>div button:last-child{display:none}.pg:not(.trial){padding-top:0!important}
+ .pg:not(.trial)>div{order:0;margin:0;top:0;bottom:auto;padding:0 4px 0 16px;min-height:48px}.pg:not(.trial)>div button{background:none;color:#fff;margin:0;padding:0 12px}.pg:not(.trial,.in,.sub)>div button:last-child{display:none}.pg:not(.trial){padding-top:0!important}
  dialog>section{flex:none}dialog{padding-top:env(safe-area-inset-top);overscroll-behavior:contain}
 }

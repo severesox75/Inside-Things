@@ -13,9 +13,9 @@ const draw=()=>{D.lastChild.innerHTML=`<div><h3>Text size</h3>${row('size',[[1,'
 D.lastChild.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k=='go')return install();S[b.dataset.k]=JSON.parse(b.dataset.v);keep();apply();draw()});
 c.onclick=()=>{draw();D.showModal();D.scrollTop=0};
 /* pages: Courses, World, Train and Profile open over the feed with the bar still showing. Their own code calls showModal, which here
-   swaps to that page instead, so only one is ever open. Saved and Settings are pages inside Profile, with a Back button. Every page gets the search button. __feed() goes back to the feed from any of them */
+   swaps to that page instead, so only one is ever open. Saved and Settings are pages inside Profile, with a Back button. The search bar sits above them all. __feed() goes back to the feed from any of them */
 const PG={crs:$('cd'),wld:$('wd'),trn:$('td'),me:$('pf')},SUB=[$('sd'),D],pages=[...Object.values(PG),...SUB],tab=()=>{const o=SUB.some(d=>d.open)?'me':Object.keys(PG).find(k=>PG[k].open);for(const k in I)k==(o||'hom')?$(k).setAttribute('aria-current','page'):$(k).removeAttribute('aria-current');$('home').inert=!!o};
-for(const d of pages){d.classList.add('pg');const q=$('all').cloneNode(true);q.removeAttribute('id');q.className='sr';q.onclick=()=>$('all').onclick();d.querySelector(':scope>div>button:last-child').before(q);d.showModal=()=>{for(const p of pages)if(p!=d&&p.open)p.close();if(!d.open)d.show();tab()};d.addEventListener('close',tab)}
+for(const d of pages){d.classList.add('pg');d.showModal=()=>{for(const p of pages)if(p!=d&&p.open)p.close();if(!d.open)d.show();tab()};d.addEventListener('close',tab)}
 window.__feed=()=>{for(const p of pages)if(p.open)p.close();tab()};$('hom').onclick=window.__feed;$('px').onclick=()=>$('pf').close();for(const d of SUB){d.classList.add('sub');const b=d.querySelector(':scope>div>button:last-child');b.textContent='Back';b.onclick=()=>$('me').onclick()}tab();
 addEventListener('keydown',e=>{const d=pages.find(p=>p.open);if(e.key=='Escape'&&d&&!document.querySelector('dialog:modal')){e.preventDefault();d.querySelector(':scope>div>button:last-child').click()}});
 /* opening and closing the text */

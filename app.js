@@ -12,11 +12,11 @@ const done=m=>m.keys.filter(k=>seen.has(k)).length;
 const marks=Object.assign({save:{},ask:{}},get('inside-things-marks',{})),MK=[['save','Save','<svg viewBox="0 0 24 24" aria-hidden="true"><path class="bm" d="M6 3h12v18l-6-5-6 5z"/></svg>'],['ask','Not sure, look into this','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 8.500a4.500 4.500 0 1 1 6.800 3.900c-1.500.9-2.300 1.700-2.300 3.300M12 20.500v.1"/></svg>']];
 const mark=(id,k)=>{if(marks[k][id])delete marks[k][id];else marks[k][id]=Date.now();put('inside-things-marks',marks);return!!marks[k][id]};
 /* a topic's section is only built when the feed first needs it, so thousands of topics cost nothing at start */
-const tpl=m=>`<section id="s-${m.id}" aria-label="${m.name}" style="--f:${m.f};--i:${m.i};--a:${m.a}"><div class="head"><div class="top"><small>${name(m.tags[0])} · ${lvn(m)}<span></span></small><button class="kn"></button></div><h2>${m.name}</h2><p>${m.hook}</p></div><div class="stage"><canvas role="img" aria-label="${m.draw?'Live simulation: ':'3D model: '}${m.name}"></canvas></div><div class="panel"><div class="pull"><label for="x-${m.id}">${m.draw?m.ctl[0]:'Pull apart'} <output></output></label><input id="x-${m.id}" type="range" ${m.draw?`min="${m.ctl[1]}" max="${m.ctl[2]}" step="${!m.ctl[4]&&[m.ctl[1],m.ctl[2],m.ctl[3]].every(Number.isInteger)?1:'any'}" value="${m.ctl[3]}"`:'min="0" max="100" value="0"'}><button class="pp">${calm?'Play':'Pause'}</button></div><div class="cards" tabindex="0" aria-label="Cards">${m.cs.map(c=>`<article><h3>${c.h}</h3>${c.eq?`<p class="eq">${c.eq}</p>`:''}<p>${c.p}</p></article>`).join('')}<article><h3>Check yourself</h3><p>Three quick questions, only if you feel like it.</p><button class="big qq">Start the quiz</button> <button class="big less">Less like this</button></article></div><div class="nav"><button class="pv">Back</button><button class="qq ct"></button>${MK.map(([k,l,i])=>`<button class="mk" data-k="${k}" aria-label="${l}" aria-pressed="false">${i}</button>`).join('')}<button class="nx">Next</button></div></div></section>`;
+const tpl=m=>`<section id="s-${m.id}" aria-label="${m.name}" style="--f:${m.f};--i:${m.i};--a:${m.a}"><div class="head"><div class="top"><small>${name(m.tags[0])} · ${lvn(m)}<span></span></small><button class="kn"></button></div><h2>${m.name}</h2><p>${m.hook}</p></div><div class="stage"><canvas role="img" aria-label="${m.draw?'Live simulation: ':'3D model: '}${m.name}"></canvas></div><div class="panel"><div class="pull"><label for="x-${m.id}">${m.draw?m.ctl[0]:'Pull apart'} <output></output></label><input id="x-${m.id}" type="range" ${m.draw?`min="${m.ctl[1]}" max="${m.ctl[2]}" step="${!m.ctl[4]&&[m.ctl[1],m.ctl[2],m.ctl[3]].every(Number.isInteger)?1:'any'}" value="${m.ctl[3]}"`:'min="0" max="100" value="0"'}><button class="pp">${calm?'Play':'Pause'}</button></div><div class="cards" tabindex="0" aria-label="Cards">${m.cs.map(c=>`<article><h3>${c.h}</h3>${c.eq?`<p class="eq">${c.eq}</p>`:''}<p>${c.p}</p></article>`).join('')}<article><h3>Check yourself</h3><p>Three quick questions, only if you feel like it.</p><button class="big qq">Start the quiz</button><div class="ml"><button class="big more">More like this</button><button class="big less">Less like this</button></div></article></div><div class="nav"><button class="pv">Back</button><button class="qq ct"></button>${MK.map(([k,l,i])=>`<button class="mk" data-k="${k}" aria-label="${l}" aria-pressed="false">${i}</button>`).join('')}<button class="nx">Next</button></div></div></section>`;
 const secs=items.map(m=>({m,e:0,te:0,sel:-1,card:0,yaw:m.yaw,pitch:m.pitch??.32,t:0,run:!calm,zoom:1,spin:1,teaser:-1,ps:new Map(),st:{},ch:true}));
-function parts(s){const d=document.createElement('div');d.innerHTML=tpl(s.m);const el=d.firstChild,q=s=>el.querySelector(s);feed.append(el);Object.assign(s,{el,cv:q('canvas'),sl:q('input'),out:q('output'),cards:q('.cards'),pv:q('.pv'),nx:q('.nx'),ct:q('.nav .ct'),why:q('.head small span'),kn:q('.kn'),less:q('.less'),pp:q('.pp')})}
+function parts(s){const d=document.createElement('div');d.innerHTML=tpl(s.m);const el=d.firstChild,q=s=>el.querySelector(s);feed.append(el);Object.assign(s,{el,cv:q('canvas'),sl:q('input'),out:q('output'),cards:q('.cards'),pv:q('.pv'),nx:q('.nx'),ct:q('.nav .ct'),why:q('.head small span'),kn:q('.kn'),less:q('.less'),more:q('.more'),pp:q('.pp')})}
 /* ---------- What the feed knows about you ---------- */
-const mind=Object.assign({known:{},less:{},skip:{},like:{},at:{},set:{}},get('inside-things-mind',{})),keep=()=>put('inside-things-mind',mind);
+const mind=Object.assign({known:{},less:{},more:{},skip:{},like:{},at:{},set:{}},get('inside-things-mind',{})),keep=()=>put('inside-things-mind',mind);
 const byId=id=>secs.find(s=>s.m.id==id);
 const fin=m=>!!mind.known[m.id]||done(m)>=m.keys.length*.6||(score.best[m.id]??0)>=2;
 /* your level in a subject, 1 to 3: where you said you start, plus what you finish. A failed quiz counts for less */
@@ -24,7 +24,7 @@ const know=t=>{let a=[0,1,1.8,2.7][mind.set[t]||1];for(const m of items){if(!m.t
 const before={};courses.forEach(c=>c.ids.forEach((id,i)=>i&&(before[id]??=[]).push(c.ids[i-1])));
 let vis=[],active=0;
 const N=s=>s.m.cs.length+1,go=(s,n)=>s.cards.scrollTo({left:max(0,min(N(s)-1,n))*s.cards.clientWidth,behavior:calm?'auto':'smooth'});
-function upd(s){if(!s.el)return;const n=N(s);s.sel=!s.m.draw&&s.card>0&&s.card<n-2?s.card-1:-1;s.pv.disabled=!s.card;s.nx.textContent=s.card==n-1?'Next topic':'Next';const b=score.best[s.m.id];s.kn.textContent=mind.known[s.m.id]?'Marked known':'I know this';s.kn.hidden=!mind.known[s.m.id]&&fin(s.m);s.less.textContent=mind.less[s.m.id]?'Got it, fewer of these':'Less like this';s.ct.textContent=`${s.card+1} of ${n} · Quiz`+(b!=null?` ${b}/3`:'');
+function upd(s){if(!s.el)return;const n=N(s);s.sel=!s.m.draw&&s.card>0&&s.card<n-2?s.card-1:-1;s.pv.disabled=!s.card;s.nx.textContent=s.card==n-1?'Next topic':'Next';const b=score.best[s.m.id];s.kn.textContent=mind.known[s.m.id]?'Marked known':'I know this';s.kn.hidden=!mind.known[s.m.id]&&fin(s.m);s.less.textContent=mind.less[s.m.id]?'Got it, fewer of these':'Less like this';s.more.textContent=mind.more[s.m.id]?'Got it, more of these':'More like this';s.ct.textContent=`${s.card+1} of ${n} · Quiz`+(b!=null?` ${b}/3`:'');
  for(const b of s.el.querySelectorAll('.mk'))b.setAttribute('aria-pressed',!!marks[b.dataset.k][s.m.id]);
  clearTimeout(s.dw);const k=s.m.cs[s.card]?.key;if(k&&!seen.has(k))s.dw=setTimeout(()=>{if(vis[active]==s&&!window.__shut?.()){seen.add(k);put('inside-things-seen',[...seen]);if(fin(s.m)&&!mind.at[s.m.id]){mind.at[s.m.id]=Date.now();keep()}}},900)}
 const val=s=>{if(s.m.draw){const f=s.m.ctl[4];s.out.textContent=f?f(+s.sl.value):(x=>x>=10||x%1<.005?Math.round(x):x.toFixed(1))(+s.sl.value)}};
@@ -33,7 +33,9 @@ function need(s){if(s.el)return;parts(s);upd(s);val(s);
  s.cards.addEventListener('scroll',()=>{const c=Math.round(s.cards.scrollLeft/s.cards.clientWidth);if(c!=s.card){s.card=c;upd(s)}},{passive:true});
  s.pv.onclick=()=>go(s,s.card-1);s.nx.onclick=()=>s.card==N(s)-1?after(s):go(s,s.card+1);
  s.kn.onclick=()=>{const k=mind.known;if(k[s.m.id])delete k[s.m.id];else k[s.m.id]=1;keep();upd(s);if(k[s.m.id])after(s)};
- s.less.onclick=()=>{const id=s.m.id,t=s.m.tags[0],on=!mind.less[id];if(on)mind.less[id]=1;else delete mind.less[id];mind.like[t]=max(-1,min(1,(mind.like[t]??0)+(on?-.5:.5)));keep();upd(s)};
+ /* More and Less are opposites, so choosing one takes back the other. refill makes it show in the feed straight away */
+ const lean=(k,o,d)=>()=>{const id=s.m.id,t=s.m.tags[0];let v=mind.like[t]??0;if(mind[k][id]){delete mind[k][id];v-=d}else{if(mind[o][id]){delete mind[o][id];v+=d}mind[k][id]=Date.now();v+=d}mind.like[t]=max(-1,min(1,v));s.used=1;keep();upd(s);refill()};
+ s.more.onclick=lean('more','less',.5);s.less.onclick=lean('less','more',-.5);
  s.el.querySelectorAll('.mk').forEach(b=>b.onclick=()=>{const k=b.dataset.k,on=mark(s.m.id,k);s.used=1;upd(s);toast(s,k=='save'?(on?'Saved. It\'s in your Saved list.':'Removed from Saved'):on?'Marked ? to look into. It\'s in your Saved list.':'? mark removed')});
  s.el.querySelectorAll('.qq').forEach(b=>b.onclick=()=>quizTopic(s.m));
  s.sl.oninput=()=>{s.used=1;if(s.m.draw){s.ch=true;val(s)}else{s.te=s.sl.value/100;s.teaser=-2}};
@@ -47,8 +49,11 @@ function need(s){if(s.el)return;parts(s);upd(s);val(s);
 
 /* ---------- The feed: picks what comes next while you scroll ---------- */
 let mode='smart',course=null,since=Date.now(),flat={};
-const hide=s=>{s.el.hidden=true;s.el.style.display='none';if(s.cv.width!=300)free(s);s.why.textContent='';if(s.card){s.card=0;s.cards.scrollLeft=0}},bring=(s,why)=>{need(s);s.el.hidden=false;s.el.style.display='';feed.append(s.el);s.why.textContent=why?' · '+why:'';vis.push(s);upd(s)};
-function choose(){const lvl={};for(const[t]of SUB)if(t)lvl[t]=know(t);const near=vis.slice(-3).map(s=>s.m.tags[0]),on=new Set(vis),rev=vis.length%6==5,now=Date.now();let best=null,bs=-1e9,why='';
+const hide=s=>{s.el.hidden=true;s.el.style.display='none';if(s.cv.width!=300)free(s);s.why.textContent='';if(s.card){s.card=0;s.cards.scrollLeft=0}},bring=(s,why)=>{need(s);s.el.hidden=false;s.el.style.display='';s.pull=/^More like /.test(why);feed.append(s.el);s.why.textContent=why?' · '+why:'';vis.push(s);upd(s)};
+/* how alike two topics are: same subject, plus any tags they share. A rare tag says more than a common one like history */
+const tagN={};for(const m of items)for(const t of m.tags)tagN[t]=(tagN[t]??0)+1;
+const alike=(a,b)=>(a.tags[0]==b.tags[0]?.5:0)+a.tags.reduce((v,t)=>v+(b.tags.includes(t)&&!(t==a.tags[0]&&t==b.tags[0])?tagN[t]<=25?.9:.45:0),0);
+function choose(){const lvl={};for(const[t]of SUB)if(t)lvl[t]=know(t);const near=vis.slice(-3).map(s=>s.m.tags[0]),on=new Set(vis),rev=vis.length%6==5,now=Date.now(),rest=vis.at(-1)?.pull,more=Object.keys(mind.more).slice(-12).map(id=>[byId(id)?.m,1-(now-mind.more[id])/2592e6]).filter(([m,f])=>m&&f>0);let best=null,bs=-1e9,why='';
  for(const s of secs){if(on.has(s))continue;const m=s.m,t=m.tags[0],id=m.id,f=fin(m);let v=Math.random()*.8,w='';
   if(f){const miss=m.quiz.some((q,i)=>score.miss.includes(id+':'+i)),old=(now-(mind.at[id]??now))/864e5;if(rev&&(miss||old>4)&&!mind.known[id]){v+=4+(miss?1:0);w=miss?'You missed one here':'Quick review'}else v-=20-min(9,old/10)}
   else{const d=m.lv-lvl[t],pr=(before[id]||[]).map(byId).filter(p=>fin(p.m));
@@ -57,7 +62,10 @@ function choose(){const lvl={};for(const[t]of SUB)if(t)lvl[t]=know(t);const near
    if(m.lv>1&&d>.2&&d<=.75&&!w)w='A step up';
    const p=done(m);if(p&&!w){v+=.3;w='Pick up where you left off'}
    const c=flat[t]??0;if(!c&&!mind.set[t]&&!vis.some(s=>s.m.tags[0]==t)){v+=.6;if(!w)w='New subject'}
-   v+=(mind.like[t]??0)*1.5-(mind.skip[id]??0)*1.2-(mind.less[id]?5:0)}
+   v+=(mind.like[t]??0)*1.5-(mind.skip[id]??0)*1.2-(mind.less[id]?5:0);
+   /* "More like this" pulls in topics that share its subject or tags, fading out over 30 days.
+      Never two in a row, so one tap can't take over the feed */
+   let pull=0,from;if(!rest)for(const[p,f]of more){if(p==m)continue;const x=alike(m,p)*f*2.2;if(x>pull){pull=x;from=p}}v+=pull;if(pull>1)w='More like '+from.name}
   if(near.at(-1)==t)v-=3.5;else if(near.includes(t))v-=1.3;
   if(v>bs){bs=v;best=s;why=w}}
  return best&&[best,why]}
@@ -134,7 +142,7 @@ addEventListener('keydown',e=>{if(e.key=='/'&&!e.target.matches('input')&&!docum
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let Z=null;
 const save=()=>put('inside-things-quiz',score);
-function start(title,qs,topic){Z={title,qs,i:0,ok:0,bad:[],topic,xok:0};$('qt').textContent=title;if(!$('qz').open)$('qz').showModal();ask()}
+function start(title,qs,topic){Z={title,qs,i:0,ok:0,bad:[],topic,xok:0,over:0};$('qt').textContent=title;if(!$('qz').open)$('qz').showModal();ask()}
 /* capitals learnt earlier are slipped into country quizzes and the mixed quiz. capitals.js picks them and keeps the count */
 const capOf=(m,q)=>m.tags[0]=='world'&&/capital of/.test(q[0])?m.id.slice(5).toUpperCase():null,earlier=(n,not)=>window.__caps?.past(n,not)||[];
 window.__fin=()=>items.filter(m=>m.tags[0]=='world'&&fin(m)).map(m=>m.id);
@@ -143,10 +151,19 @@ $('quizall').onclick=()=>{const all=items.flatMap(m=>m.quiz.map((q,i)=>({m,q,k:m
 function ask(){const b=$('qb');if(Z.i>=Z.qs.length)return end();const{m,q,extra}=Z.qs[Z.i],cap=Z.qs[Z.i].cap||capOf(m,q),o=shuf([0,1,2]);b.innerHTML=`<p class="bar"><i style="width:${Z.i/Z.qs.length*100}%"></i></p><p class="from">Question ${Z.i+1} of ${Z.qs.length}${extra?' · A capital from before':Z.topic?'':' · '+m.name}</p><h3>${q[0]}</h3>${o.map(i=>`<button class="o" data-o="${i}">${q[i+1]}</button>`).join('')}<p id="why"></p>`;$('qz').scrollTop=0;
  b.querySelectorAll('.o').forEach(x=>x.onclick=()=>{const right=x.dataset.o=='0',k=Z.qs[Z.i].k;b.querySelectorAll('.o').forEach(y=>{y.disabled=true;if(y.dataset.o=='0')y.classList.add('y')});if(extra){if(!right){x.classList.add('n');if(!Z.topic)Z.bad.push(m)}else if(Z.topic)Z.xok++;else Z.ok++}else if(right){Z.ok++;score.miss=score.miss.filter(v=>v!=k)}else{x.classList.add('n');Z.bad.push(m);if(!score.miss.includes(k))score.miss.push(k)}save();
   $('why').textContent=(right?'Yes. ':'Not quite. ')+q[4];let t='';if(cap&&window.__caps)t=window.__caps.hit(cap,right,!extra&&!!Z.topic);else window.__caps?.tick();if(t){const r=document.createElement('p');r.className='run';r.innerHTML=window.__caps.pips(cap)+`<span>${t}</span>`;b.append(r)}const n=document.createElement('button');n.className='big';n.textContent=Z.i+1<Z.qs.length?'Next question':'See score';n.onclick=()=>{Z.i++;ask()};b.append(n);n.focus({preventScroll:true});n.scrollIntoView({block:'nearest'})})}
-function end(){const xn=Z.topic?Z.qs.filter(q=>q.extra).length:0,n=Z.qs.length-xn;if(Z.topic){const id=Z.topic.id;score.best[id]=max(score.best[id]??0,Z.ok);if(fin(Z.topic))mind.at[id]=Date.now();keep();save();upd(secs.find(s=>s.m==Z.topic));refill()}
- const bad=[...new Set(Z.bad)];$('qb').innerHTML=`<h3>${Z.ok} out of ${n}</h3><p>${Z.ok==n?'Perfect. That one has stuck.':bad.length&&!Z.topic?'Worth another look:':'The ones you missed will come back in the mixed quiz.'}</p>${xn?`<p>Capitals from before: ${Z.xok} of ${xn} right.</p>`:''}${!Z.topic&&bad.length?`<ul>${bad.map(m=>`<li><button data-id="${m.id}">${m.name}</button></li>`).join('')}</ul>`:''}<button class="big" id="again">${Z.topic?'Try again':'Another ten'}</button><button class="big" id="qdone">Back to scrolling</button>`;
- $('qb').querySelectorAll('li button').forEach(b=>b.onclick=()=>{$('qz').close();open(secs.find(s=>s.m.id==b.dataset.id))});$('again').onclick=()=>Z.topic?quizTopic(Z.topic):$('quizall').click();$('qdone').onclick=()=>{$('qz').close();window.__feed?.()}}
+function end(){Z.over=Date.now();const xn=Z.topic?Z.qs.filter(q=>q.extra).length:0,n=Z.qs.length-xn;if(Z.topic){const id=Z.topic.id;score.best[id]=max(score.best[id]??0,Z.ok);if(fin(Z.topic))mind.at[id]=Date.now();keep();save();upd(secs.find(s=>s.m==Z.topic));refill()}
+ const bad=[...new Set(Z.bad)];$('qb').innerHTML=`<h3>${Z.ok} out of ${n}</h3><p>${Z.ok==n?'Perfect. That one has stuck.':bad.length&&!Z.topic?'Worth another look:':'The ones you missed will come back in the mixed quiz.'}</p>${xn?`<p>Capitals from before: ${Z.xok} of ${xn} right.</p>`:''}${!Z.topic&&bad.length?`<ul>${bad.map(m=>`<li><button data-id="${m.id}">${m.name}</button></li>`).join('')}</ul>`:''}<button class="big" id="again">${Z.topic?'Try again':'Another ten'}</button><button class="big" id="qdone">${Z.topic?'Next topic':'Back to scrolling'}</button><p class="from">Or just swipe up.</p>`;$('qz').scrollTop=0;
+ $('qb').querySelectorAll('li button').forEach(b=>b.onclick=()=>{$('qz').close();open(secs.find(s=>s.m.id==b.dataset.id))});$('again').onclick=()=>Z.topic?quizTopic(Z.topic):$('quizall').click();$('qdone').onclick=onward}
 $('qx').onclick=()=>$('qz').close();
+/* on the score screen, scrolling on closes the quiz: a topic's quiz goes to the next topic, any other goes back to the feed.
+   It only counts when there's nothing left to scroll, and never while there are questions to answer */
+function onward(){const t=Z.topic;Z.over=0;$('qz').close();window.__feed?.();if(t)after(byId(t.id))}
+{const d=$('qz'),ready=()=>Z?.over&&Date.now()-Z.over>350&&d.scrollTop+d.clientHeight>=d.scrollHeight-2;let from=null,sum=0,last=0,quiet=0;
+ d.addEventListener('touchstart',e=>{const t=e.touches[0];from=e.touches.length==1&&ready()?[t.clientX,t.clientY]:null},{passive:true});
+ d.addEventListener('touchmove',e=>{if(!from)return;const t=e.touches[0],x=abs(t.clientX-from[0]),y=from[1]-t.clientY;if(y>x&&y>0&&e.cancelable)e.preventDefault();if(y>50&&y>x*1.5){from=null;onward()}},{passive:false});
+ d.addEventListener('wheel',e=>{const n=Date.now();if(n-last>250)sum=0;last=n;if(!ready())return;sum=max(0,sum+e.deltaY);if(sum>60){sum=0;quiet=n;onward()}},{passive:true});
+ /* a trackpad keeps sending scroll after the fingers lift, which would carry on past the next topic */
+ feed.addEventListener('wheel',e=>{const n=Date.now();if(n-quiet<200){quiet=n;e.preventDefault()}},{passive:false})}
 addEventListener('keydown',e=>{if(e.target.matches('input,button,summary')||document.querySelector('dialog[open]'))return;const s=vis[active],k=e.key;if(k=='ArrowRight')go(s,s.card+1);else if(k=='ArrowLeft')go(s,s.card-1);else if(k=='ArrowDown'&&active<vis.length-1)show(active+1,'smooth');else if(k=='ArrowUp'&&active)show(active-1,'smooth');else return;e.preventDefault()});
 
 /* ---------- 2D simulations ---------- */

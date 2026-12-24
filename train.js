@@ -24,13 +24,13 @@ const numpad=f=>{press(B.querySelector('.np'),'[data-n]',b=>f(b.dataset.n));on(D
 /* ---------- the menu ----------
    metrics: what can be charted. f reads it from a record, fmt writes it out, cmp puts a difference into words, low means lower is better
    stats: three boxes. row: the small print for one session. go: starts a session, which ends with home(tool, record) */
-const ms=v=>Math.round(v)+' ms',fastest=r=>Math.min(...r.v),wpm=r=>r.w/r.ms*6e4,best=(f,L)=>Math.max(...L.map(f)),usual=(f,L)=>mean(L.slice(-5).map(f));
+const FAST=100/* a reaction quicker than this is most likely a guess, so the player is asked */,ms=v=>Math.round(v)+' ms',fastest=r=>Math.min(...r.v),wpm=r=>r.w/r.ms*6e4,best=(f,L)=>Math.max(...L.map(f)),usual=(f,L)=>mean(L.slice(-5).map(f));
 const span=(w)=>[{name:'Longest',f:r=>r.n,fmt:v=>pl(one(v),w),cmp:(d,up)=>`${pl(d,w)} ${up?'longer':'shorter'} than`}];
 const TOOLS=[
 {id:'react',name:'Reaction time',say:'Tap the moment the screen lights up.',icon:'<path d="M13 2L5 13h6l-1 9 8-11h-6z"/>',valid:r=>r.v?.length==5,
  how:'The screen goes dark, then lights up after a random wait. Tap as fast as you can. You get 5 tries.',note:'Most people land somewhere between 200 and 300 ms. Your phone adds a small delay of its own, so compare with yourself, not with other people.',
- metrics:[{name:'Average of 5',f:r=>mean(r.v),fmt:ms,cmp:(d,up)=>`${Math.round(d)} ms ${up?'faster':'slower'} than`,low:1,dp:0},{name:'Fastest of 5',f:fastest,fmt:ms,low:1}],stats:L=>[['Fastest tap',ms(Math.min(...L.map(fastest)))],['Best average',ms(Math.min(...L.map(r=>mean(r.v))))]],row:r=>r.v.join(', '),under:'average of 5 tries',
- more:r=>`<ol>${r.v.map(v=>`<li${v==fastest(r)?' class="b"':''}>${v}${v==fastest(r)?'<small>fastest</small>':''}</li>`).join('')}</ol>`,go:()=>react()},
+ metrics:[{name:'Average of 5',f:r=>mean(r.v),fmt:ms,cmp:(d,up)=>`${Math.round(d)} ms ${up?'faster':'slower'} than`,low:1,dp:0},{name:'Fastest of 5',f:fastest,fmt:ms,low:1}],stats:L=>[['Fastest tap',ms(Math.min(...L.map(fastest)))],['Best average',ms(Math.min(...L.map(r=>mean(r.v))))]],row:r=>r.v.join(', ')+(fastest(r)<FAST?` · ${pl(r.v.filter(v=>v<FAST).length,'tap')} under ${FAST} ms`:''),under:'average of 5 tries',
+ more:r=>`<ol>${r.v.map(v=>`<li${v==fastest(r)?' class="b"':''}>${v}${v<FAST?`<small>under ${FAST}</small>`:v==fastest(r)?'<small>fastest</small>':''}</li>`).join('')}</ol>`,go:()=>react()},
 {id:'num',name:'Number memory',say:'Remember a longer and longer number.',icon:'<path d="M9 4L7 20M17 4l-2 16M4 9h16M3 15h16"/>',valid:r=>r.n>=0,
  how:'A number shows for a few seconds, then goes. Type it back. Each time you get it right, the next one is a digit longer. Two misses at the same length and it’s over.',note:'About seven digits is usual for an adult. Saying it in chunks, like a phone number, gets most people further.',
  metrics:span('digit'),stats:L=>[['Longest',pl(best(r=>r.n,L),'digit')],['Last 5 average',one(usual(r=>r.n,L))]],row:()=>'',under:'your longest that time',go:()=>num()},
@@ -99,15 +99,17 @@ function chart(L,m){const el=$('tch'),W=el.clientWidth,H=190,V=L.map(m.f),l=38,r
 
 /* ---------- reaction time ----------
    Times run from the frame that lights up to the moment the finger lands, not to when it lifts */
-function react(){const N=5,FAST=100,SLOW=2000;page('Reaction time','<button id="pad" aria-live="assertive"></button>',1);
- const P=$('pad'),got=[];let st='',t0=0,timer=0,raf=0,used=false,shown=0;
- const stop=()=>{clearTimeout(timer);cancelAnimationFrame(raf)},put=(s,big,small)=>{st=s;P.className=s;shown=performance.now();P.innerHTML=`<small>Try ${Math.min(N,got.length+(s=='done'?0:1))} of ${N}</small>${s=='miss'?CROSS:''}<b>${big}</b><span>${small}</span>`};
+function react(){const N=5,SLOW=2000;page('Reaction time','<button id="pad" aria-live="assertive"></button><div class="pk" hidden><button data-k="y">Count it</button><button data-k="n">It was a guess</button></div>',1);
+ const P=$('pad'),K=B.querySelector('.pk'),got=[];let quick=0,st='',t0=0,timer=0,raf=0,used=false,shown=0;
+ const stop=()=>{clearTimeout(timer);cancelAnimationFrame(raf)},put=(s,big,small)=>{st=s;P.className=s;K.hidden=s!='ask';shown=performance.now();P.innerHTML=`<small>Try ${Math.min(N,got.length+(s=='done'?0:1))} of ${N}</small>${s=='miss'?CROSS:''}<b>${big}</b><span>${small}</span>`};
  const wait=()=>{stop();put('wait','Wait','Tap when it lights up');timer=setTimeout(()=>{raf=requestAnimationFrame(()=>{put('go','Tap','');t0=performance.now();timer=setTimeout(()=>put('miss','Missed it','No tap came. Tap to try that one again.'),SLOW)})},1500+Math.random()*3000)};
+ const count=v=>{got.push(v);put('done',ms(v),got.length<N?'Tap for the next one':'Tap to see how you went')};
  /* true if this tap was part of the test, so the click that follows it is ignored */
  const land=e=>{if(st!='wait'&&st!='go')return false;const n=performance.now(),at=Math.abs(n-e.timeStamp)<1000?e.timeStamp:n,v=Math.round(at-t0),go=st=='go';stop();
-  if(!go||v<FAST)put('miss','Too soon',go?'That was a guess, so it doesn’t count. Tap to try again.':'It hadn’t lit up yet. Tap to try again.');else{got.push(v);put('done',ms(v),got.length<N?'Tap for the next one':'Tap to see how you went')}return true};
+  if(!go||v<=0)put('miss','Too soon','It hadn’t lit up yet. Tap to try again.');else if(v<FAST){quick=v;put('ask',ms(v),'That’s faster than most people can react. Was it a real reaction?')}else count(v);return true};
+ K.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(st!='ask'||performance.now()-shown<250)return;P.focus({preventScroll:true});if(b.dataset.k=='y')count(quick);else wait()});
  P.onpointerdown=e=>{if(e.isPrimary&&!e.button)used=land(e)};P.onkeydown=e=>{if(e.key!=' '&&e.key!='Enter')return;if(e.repeat)return e.preventDefault();used=land(e)};
- P.onclick=()=>{if(used){used=false;return}if(st=='wait'||st=='go'||performance.now()-shown<250)return;if(got.length<N)return wait();finish('react',{v:got})};
+ P.onclick=()=>{if(used){used=false;return}if(st=='wait'||st=='go'||st=='ask'||performance.now()-shown<250)return;if(got.length<N)return wait();finish('react',{v:got})};
  /* leaving the app mid-try would ruin the time */
  on(document,'visibilitychange',()=>{if(document.hidden&&(st=='wait'||st=='go')){stop();put('miss','Paused','Tap to try that one again.')}});
  bye.push(stop);wait();P.focus({preventScroll:true})}

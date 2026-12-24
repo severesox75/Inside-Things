@@ -7,6 +7,8 @@ const SUB=[['','Everything'],['psychology','Psychology'],['earth','Earth'],['ai'
 const items=[...machines,...topics];
 /* every topic becomes a list of cards; `key` is what gets remembered as explored */
 items.forEach(m=>{m.cs=m.deck?m.deck.map((c,i)=>({h:c[0],p:c[1],key:m.id+':c'+i})):m.draw?[['The idea',m.intro],...m.cards,...(m.eq?[['The maths',m.eq[1],m.eq[0]]]:[]),['In practice',m.use]].map((c,i)=>({h:c[0],p:c[1],eq:c[2],key:m.id+':c'+i})):[{h:'How it works',p:m.intro},...m.parts.map(p=>({h:p[1],p:p[2],key:m.id+':'+p[0]})),{h:'Worth knowing',p:m.fact}];m.keys=m.cs.filter(c=>c.key).map(c=>c.key);
+ /* picture guide cards from guide.js go straight after the idea. No key, so adding one never changes how much counts as done */
+ if(GUIDE[m.id])m.cs.splice(1,0,...GUIDE[m.id].map(([h,p,at])=>({h,p,go:typeof at=='number'?at:null,draw:typeof at=='function'?at:null})));
  /* a country's flag sits next to its capital. It has no key, so it doesn't change how much counts as done */
  if(m.tags[0]=='world'){const k=m.id.slice(5).toUpperCase(),f=FLAGT[k];m.cs.splice(3,0,{h:'The flag',p:`<span class="fc">${flagBig(k)}</span>${f.w?f.w+'. ':''}${f.t}`,flag:k})}});
 const done=m=>m.keys.filter(k=>seen.has(k)).length;
@@ -26,9 +28,12 @@ const know=t=>{let a=[0,1,1.8,2.7][mind.set[t]||1];for(const m of items){if(!m.t
 const before={};courses.forEach(c=>c.ids.forEach((id,i)=>i&&(before[id]??=[]).push(c.ids[i-1])));
 let vis=[],active=0;
 const N=s=>s.m.cs.length+1,go=(s,n)=>s.cards.scrollTo({left:max(0,min(N(s)-1,n))*s.cards.clientWidth,behavior:calm?'auto':'smooth'});
+/* a guide card can move the slider for you, or swap in its own picture. Its picture has no slider, so that row fades out */
+const pic=s=>window.__shut?.()?null:s.m.cs[s.card]?.draw;
+function glide(s){if(!s.m.draw)return;s.el.classList.toggle('own',!!pic(s));const c=s.m.cs[s.card],k=s.card+(window.__shut?.()?'x':'');if(s.at==k)return;s.at=k;s.gf=null;s.goal=c?.go!=null&&!window.__shut?.()?c.go:null}
 function upd(s){if(!s.el)return;const n=N(s);s.sel=!s.m.draw&&s.card>0&&s.card<n-2?s.card-1:-1;s.pv.disabled=!s.card;s.nx.textContent=s.card==n-1?'Next topic':'Next';const b=score.best[s.m.id];s.kn.textContent=mind.known[s.m.id]?'Marked known':'I know this';s.kn.hidden=!mind.known[s.m.id]&&fin(s.m);s.less.textContent=mind.less[s.m.id]?'Got it, fewer of these':'Less like this';s.more.textContent=mind.more[s.m.id]?'Got it, more of these':'More like this';s.ct.textContent=`${s.card+1} of ${n} · Quiz`+(b!=null?` ${b}/3`:'');
  for(const b of s.el.querySelectorAll('.mk'))b.setAttribute('aria-pressed',!!marks[b.dataset.k][s.m.id]);
- clearTimeout(s.dw);const k=s.m.cs[s.card]?.key,fk=s.m.cs[s.card]?.flag;if(fk)s.dw=setTimeout(()=>{if(vis[active]==s&&!window.__shut?.())window.__caps?.meet(fk,'flag')},900);if(k&&!seen.has(k))s.dw=setTimeout(()=>{if(vis[active]==s&&!window.__shut?.()){seen.add(k);put('inside-things-seen',[...seen]);if(fin(s.m)&&!mind.at[s.m.id]){mind.at[s.m.id]=Date.now();keep()}}},900)}
+ glide(s);clearTimeout(s.dw);const k=s.m.cs[s.card]?.key,fk=s.m.cs[s.card]?.flag;if(fk)s.dw=setTimeout(()=>{if(vis[active]==s&&!window.__shut?.())window.__caps?.meet(fk,'flag')},900);if(k&&!seen.has(k))s.dw=setTimeout(()=>{if(vis[active]==s&&!window.__shut?.()){seen.add(k);put('inside-things-seen',[...seen]);if(fin(s.m)&&!mind.at[s.m.id]){mind.at[s.m.id]=Date.now();keep()}}},900)}
 const val=s=>{if(s.m.draw){const f=s.m.ctl[4];s.out.textContent=f?f(+s.sl.value):(x=>x>=10||x%1<.005?Math.round(x):x.toFixed(1))(+s.sl.value)}};
 const show=(i,b='auto')=>vis[i]?.el.scrollIntoView({behavior:calm?'auto':b});
 function need(s){if(s.el)return;parts(s);upd(s);val(s);
@@ -40,12 +45,12 @@ function need(s){if(s.el)return;parts(s);upd(s);val(s);
  s.more.onclick=lean('more','less',.5);s.less.onclick=lean('less','more',-.5);
  s.el.querySelectorAll('.mk').forEach(b=>b.onclick=()=>{const k=b.dataset.k,on=mark(s.m.id,k);s.used=1;upd(s);toast(s,k=='save'?(on?'Saved. It\'s in your Saved list.':'Removed from Saved'):on?'Marked ? to look into. It\'s in your Saved list.':'? mark removed')});
  s.el.querySelectorAll('.qq').forEach(b=>b.onclick=()=>quizTopic(s.m));
- s.sl.oninput=()=>{s.used=1;if(s.m.draw){s.ch=true;val(s)}else{s.te=s.sl.value/100;s.teaser=-2}};
+ s.sl.oninput=()=>{s.used=1;s.goal=null;if(s.m.draw){s.ch=true;val(s)}else{s.te=s.sl.value/100;s.teaser=-2}};
  s.pp.onclick=()=>{s.run=!s.run;s.pp.textContent=s.run?'Pause':'Play'};
  const c=s.cv;let moved=0,d0=0,z0=1;
  c.onpointerdown=e=>{s.ps.set(e.pointerId,[e.clientX,e.clientY]);try{c.setPointerCapture(e.pointerId)}catch{}moved=0;s.used=1;s.spin=0;if(s.ps.size==2){const[a,b]=[...s.ps.values()];d0=Math.hypot(a[0]-b[0],a[1]-b[1]);z0=s.zoom}};
  c.onpointermove=e=>{const p=s.ps.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];moved+=abs(dx)+abs(dy);s.ps.set(e.pointerId,[e.clientX,e.clientY]);
-  if(s.m.draw){if(moved>8){s.sl.value=+s.sl.value+dx/c.clientWidth*(s.m.ctl[2]-s.m.ctl[1]);s.ch=true;val(s)}}
+  if(s.m.draw){if(moved>8&&!pic(s)){s.goal=null;s.sl.value=+s.sl.value+dx/c.clientWidth*(s.m.ctl[2]-s.m.ctl[1]);s.ch=true;val(s)}}
   else if(s.ps.size==2){const[a,b]=[...s.ps.values()];s.zoom=max(.45,min(1.3,z0*d0/max(20,Math.hypot(a[0]-b[0],a[1]-b[1]))))}else{s.yaw+=dx*.009;s.pitch=max(-.5,min(1.45,s.pitch+dy*.007))}};
  const up=e=>{if(!s.ps.delete(e.pointerId))return;if(e.type=='pointerup'&&moved<8&&!s.ps.size){if(s.m.draw){const b=c.getBoundingClientRect();s.tap=[e.clientX-b.left,e.clientY-b.top]}else tap3(s,e)}};c.onpointerup=up;c.onpointercancel=up;window.__built?.(s)}
 
@@ -169,9 +174,9 @@ function onward(){const t=Z.topic;Z.over=0;$('qz').close();window.__feed?.();if(
 addEventListener('keydown',e=>{if(e.target.matches('input,button,summary')||document.querySelector('dialog[open]'))return;const s=vis[active],k=e.key;if(k=='ArrowRight')go(s,s.card+1);else if(k=='ArrowLeft')go(s,s.card-1);else if(k=='ArrowDown'&&active<vis.length-1)show(active+1,'smooth');else if(k=='ArrowUp'&&active)show(active-1,'smooth');else return;e.preventDefault()});
 
 /* ---------- 2D simulations ---------- */
-function frame2(s,dt){const c=s.cv,dpr=min(devicePixelRatio||1,window.__save?1:2),w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;const W=Math.round(w*dpr),H=Math.round(h*dpr);if(c.width!=W||c.height!=H){c.width=W;c.height=H}
+function frame2(s,dt){if(s.goal!=null){const z=s.m.ctl[2]-s.m.ctl[1],a=s.gf??+s.sl.value,d=s.goal-a;s.gf=abs(d)<z*.012?s.goal:a+d*(1-Math.exp(-dt*2.6));s.sl.value=s.gf;if(s.gf==s.goal)s.goal=null;s.ch=true;val(s)}const c=s.cv,dpr=min(devicePixelRatio||1,window.__save?1:2),w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;const W=Math.round(w*dpr),H=Math.round(h*dpr);if(c.width!=W||c.height!=H){c.width=W;c.height=H}
  const x=c.getContext('2d'),k=min(w,h)/206,p=s.m.pal;X2=x;x.setTransform(dpr,0,0,dpr,0,0);x.globalAlpha=1;x.clearRect(0,0,w,h);x.setTransform(dpr*k,0,0,dpr*k,W/2,H/2);x.lineCap='round';if(s.run)s.t+=dt;
- g={k,X:w/2/k,Y:h/2/k,v:+s.sl.value,t:s.t,dt:s.run?dt:0,run:s.run?1:0,ch:s.ch,tap:s.tap?{x:(s.tap[0]-w/2)/k,y:(s.tap[1]-h/2)/k}:null,f:s.m.f,i:s.m.i,a:p.a,b:p.b,c:p.c};s.ch=false;s.tap=null;s.m.draw(g,s.st)}
+ g={k,X:w/2/k,Y:h/2/k,v:+s.sl.value,t:s.t,dt:s.run?dt:0,run:s.run?1:0,ch:s.ch,tap:s.tap?{x:(s.tap[0]-w/2)/k,y:(s.tap[1]-h/2)/k}:null,f:s.m.f,i:s.m.i,a:p.a,b:p.b,c:p.c};s.ch=false;s.tap=null;const own=s.m.cs&&s.el&&pic(s);own?own(g,(s.st['card'+s.card]??={})):s.m.draw(g,s.st);late()}
 
 /* ---------- 3D ---------- */
 let R,env;

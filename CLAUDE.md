@@ -8,6 +8,7 @@ More detail, read when needed:
 - `context/history.md` for why things are the way they are, and ideas for next
 
 ## Where things stand (24 December 2026)
+- In December 2026 every topic with a drawing got a "What you're looking at" card, and many labels were fixed. Country pages and 3D models were left as they were.
 - All features below work and passed testing in phone-sized Chrome.
 - **First job:** https://severesox75.github.io/Inside-Things/ was giving a 404. Pages most likely needs switching on: repo Settings → Pages → Branch: main, folder / (root) → Save. Check whether it loads now.
 - Next, the owner adds that `github.io` link to the iPhone Home Screen from Safari (not the `github.com` one, which asks for a login).
@@ -35,6 +36,7 @@ Update this section when it changes.
 | `machines`, `space3d`, `bio3d`, `everyday3d` `.js` | 3D models |
 | `sim.js` | Drawing kit and most subject colours |
 | `scenes.js` | Ready-made scene types, icons, and `add`, `subject`, `course` |
+| `guide.js`, `guide-text.js` | The "What you're looking at" card for every topic with a drawing, plus extra picture cards. `guide-text.js` holds the words |
 | `courses.js` | Older courses. Newer ones are declared at the top of a topic file |
 | `geo.js` | Borders and every country's facts. One huge line, so use exact find and replace |
 | `world.js` | Country pages, the globe and country quizzes |
@@ -49,13 +51,14 @@ Update this section when it changes.
 | `three.min.js`, `*.woff2`, `flags.webp`, `flags-big-*.webp`, `icon-*.png` | Library, fonts, pictures. Leave alone |
 
 ## How it fits together
-- Every file is a **classic script sharing one global scope**, loaded in the order in `index.html`: `shell`, `three`, 3D and older topics, `scenes`, `geo`, `world`, `flags`, numbered files, `courses`, `search`, `app`, `capitals`, `train`. A new top-level `const` can clash with another file, so wrap private code in `{ }`.
+- Every file is a **classic script sharing one global scope**, loaded in the order in `index.html`: `shell`, `three`, 3D and older topics, `scenes`, `geo`, `world`, `flags`, numbered files, `guide`, `guide-text`, `courses`, `search`, `app`, `capitals`, `train`. A new top-level `const` can clash with another file, so wrap private code in `{ }`.
 - `machines` holds the 3D items and `topics` everything else. `tags[0]` is the subject and sets the colours.
 - `ctl` is the slider: `[label, min, max, start, format]`. `draw(g, s)` runs every frame. `s` is the topic's own state and is **wiped when it scrolls away**, so create things in it lazily (`s.x ??= …`).
 - A topic's HTML is only built when the feed needs it, and far-off canvases are freed. Keep it that way: 1,000 at once would kill a phone.
 - The feed (`choose` in `app.js`) scores every topic on level, what you've just finished, what you skip or like, review timing and variety. The same subject never comes twice in a row.
 - "More like this" and "Less like this" are on each topic's last card and cancel each other out (`mind.more`, `mind.less`). More lifts the subject and pulls in topics sharing its subject or tags (`alike`), labelled "More like X", never two in a row, fading over 30 days.
 - On a quiz's score screen, swiping up (or scrolling) closes it (`onward`): a topic's quiz goes to the next topic, any other back to the feed. An unfinished quiz never closes that way.
+- Guide cards sit straight after "The idea". They have no saved key, so they never change progress. `look(id, text, [title, text, go]...)`: `go` is a slider value the slider glides to, or a `(g,s)=>{}` picture just for that card. The check covers their length and slider values.
 - "Done" means 60% of cards read, 2 of 3 quiz questions right, or "I know this".
 - Bottom bar: Feed, Courses, World, Train, Profile. Every one keeps the bar and the search bar, which the owner asked for (only a running quiz or Train test covers them). The last four are dialogs that `shell.js` turns into pages over the feed, one at a time, with the bar still showing (`PG`). `__feed()` closes them. Anything that opens a topic must go through `open` or `setFeed`, which call it. Saved and Settings are pages inside Profile. Search is one bar (`#all`) in its own row at the very top, above all of them. The owner doesn't want number badges on the bottom bar. Saved, Quiz, My level, stats, training scores and Settings are in Profile.
 - Save and ? buttons on each topic are stored in `inside-things-marks` as `{save:{id:time},ask:{id:time}}`. Saved, in Profile, lists both. The owner may later connect an API to ask follow-up questions about the ? ones.
@@ -71,8 +74,9 @@ Update this section when it changes.
 
 ## Adding topics
 1. Add to a numbered file, or make `30-name.js` and put its `<script>` tag in `index.html` after the last numbered one.
-2. Add search words to `KEYS` in `search.js`: `"topic-id":"words people would type",`
-3. Run the check, then look at each one.
+2. Add a `look("topic-id", ...)` line to `guide-text.js`. Name every part and colour, say which way things move, and say what to watch for. The owner found drawings without this confusing.
+3. Add search words to `KEYS` in `search.js`: `"topic-id":"words people would type",`
+4. Run the check, then look at each one.
 
 `node context/check.js ids` lists every topic, so you can avoid repeats.
 
@@ -84,6 +88,7 @@ Update this section when it changes.
 ## Drawing rules
 - Units, not pixels: the shorter half of the stage is about 103. x runs from `-g.X` to `g.X`, y points **down**. Use `W = Math.min(g.X - 8, 90)` for width.
 - Keep drawings between y −96 and 48. `foot()` puts the caption at y 72 and a small note at y 92. Keep notes under about 60 characters.
+- `Tb()` is `Tx()` for a label that lines may cross: drawn last, outlined, and kept inside the edges. `Lab()` is a label on a white box with an optional pointer.
 - Text never shrinks below 13 real pixels, so measure with `Tw()` and wrap with `Wr()`.
 - Move things with `g.dt` or `g.t`, never a fixed step per frame.
 - `g.a`, `g.b`, `g.c` are accents, `g.i` ink, `g.f` background. **They differ by subject**, so check the table in `context/scenes.md` before a caption says "red".

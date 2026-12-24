@@ -91,6 +91,9 @@ dialog>div{display:flex;align-items:center;background:#0c0c0e;color:#fff;padding
 <style>
 #wb{width:100%;max-width:640px;margin:0 auto;padding:12px 16px 40px;display:grid;gap:12px}#wb .gl{height:min(52vh,360px);background:#0f2f40;border-radius:8px;overflow:hidden}#wb .gl.sm{height:min(34vh,250px)}#wb canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 #wb .wi{display:flex;align-items:center;gap:12px;min-height:46px;line-height:1.25}#wb .wi span{flex:1}#wb .wi button{border:1.5px solid var(--line);border-radius:6px;font-weight:600}
+.fb{display:block;width:100%;aspect-ratio:4/3;background-size:512.5% 310%;box-shadow:0 0 0 1px rgba(0,0,0,.25)}.fw{display:block;font:500 15px/1.3 Barlow,sans-serif;margin:8px 0 0}.fq .fb,#qz h3 .fb{width:min(100%,300px,35vh)}#qz section{width:100%}#qz h3 .fw{margin-bottom:14px}#wb .fq{display:grid;justify-items:center;text-align:center}#wb .ask{font-size:20px;line-height:1.25}
+#qz .o:has(.fb){display:flex;align-items:center;gap:14px;padding:8px 12px}#qz .o .fb{width:min(112px,18vh);flex:none}#qz .o span{visibility:hidden;font-weight:600}#qz .o:disabled span{visibility:visible}#qz .o.y:has(.fb)::before,#qz .o.n:has(.fb)::before{font-size:24px;margin-right:-8px}.fc{float:right;width:84px;margin:2px 0 6px 12px}
+#wb .fo .o{padding:8px;display:grid;gap:6px;align-content:start}#wb .fo span{min-height:1.15em}#wb .o.y:not(:has(.fb))::before,#wb .fo .y span::before{content:'\2713\a0'}#wb .o.n:not(:has(.fb))::before,#wb .fo .n span::before{content:'\2717\a0'}#qz .o.y::before{content:'\2713\a0'}#qz .o.n::before{content:'\2717\a0'}
 .fl{display:inline-block;flex:none;background:url(flags.webp);box-shadow:0 0 0 1px rgba(0,0,0,.25)}
 #wb .chips button{white-space:nowrap}#wb .pg{height:8px;background:var(--line)}#wb .pg i{display:block;height:100%;background:#157a45}#wb .bar{height:6px;background:var(--line)}#wb .bar i{display:block;height:100%;background:#157a45}
 #wb .big{--a:#157a45;margin:0;min-height:50px}#wb .two{background:none;color:var(--ink);outline:1.5px solid var(--line)}#wb .md{display:flex;gap:6px}#wb .md button{flex:1;border:1.5px solid var(--line);border-radius:22px;font-weight:600;padding:0 8px}#wb .md button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -99,7 +102,7 @@ dialog>div{display:flex;align-items:center;background:#0c0c0e;color:#fff;padding
 .run{display:flex;align-items:center;gap:10px;min-height:24px;font-weight:600;line-height:1.25}.pips{display:inline-flex;gap:5px;flex:none}.pips i{width:12px;height:12px;border-radius:50%;border:2px solid #2f9a57;box-sizing:border-box}.pips i.on{background:#2f9a57}
 #wb .src{color:var(--soft);font-size:14px}#wb h3{font-size:36px}#wb .qh{display:flex;align-items:center;gap:14px}#wb .cap{margin-top:-8px}#wb .os{display:grid;grid-template-columns:1fr 1fr;gap:8px}#wb .o{border:2px solid var(--line);border-radius:8px;min-height:58px;padding:8px 10px;font-weight:600;line-height:1.15}#wb .o.y{background:#0a7a52;border-color:#0a7a52;color:#fff}#wb .o.n{background:#b3261e;border-color:#b3261e;color:#fff}#wb .yn{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 </style>
-<dialog id="wd" aria-label="World and capitals"><div><h2 id="wt">World</h2><button id="wx">Close</button></div><section id="wb"></section></dialog>
+<dialog id="wd" aria-label="World: capitals and flags"><div><h2 id="wt">World</h2><button id="wx">Close</button></div><section id="wb"></section></dialog>
 <style>
 #tb{width:100%;max-width:640px;margin:0 auto;padding:16px 16px 40px;display:grid;gap:14px;align-content:start}#tb .soft{color:var(--soft)}#tb h3{font-size:30px}#tb .big{--a:#1b45b8;margin:0;min-height:54px}#tb .bk{justify-self:start;padding:0;margin:-8px 0 -8px;font-weight:600;text-decoration:underline}
 .ts{display:grid;gap:4px}.ts button{display:flex;align-items:center;gap:14px;text-align:left;padding:10px 0;line-height:1.3;border-bottom:1.5px solid var(--line)}.ts i{flex:none;width:60px;height:60px;border-radius:8px;background:#ffd84a;color:#17161f;display:grid;place-items:center}.ts svg{width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ts em{font-style:normal}.ts b{display:block;font:600 27px/1.05 "Barlow Condensed","Arial Narrow",sans-serif;margin-bottom:2px}.ts small{display:block;font-size:14px;font-weight:600;color:var(--soft);margin-top:2px}
@@ -150,6 +153,7 @@ dialog>div{display:flex;align-items:center;background:#0c0c0e;color:#fff;padding
 <script src="scenes.js"></script>
 <script src="geo.js"></script>
 <script src="world.js"></script>
+<script src="flags.js"></script>
 <script src="01-food.js"></script>
 <script src="02-money.js"></script>
 <script src="03-words.js"></script>

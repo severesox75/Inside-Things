@@ -21,6 +21,7 @@ Built in one long chat with Claude, December 2026.
 ## Where the country data comes from
 - Borders: Natural Earth 1:10m, simplified, with more detail kept for small countries.
 - Population and income: World Bank, up to 2025. Income is left out where the newest figure is before 2022.
+- Flag pictures: flag-icons 7.9 (MIT licence, copyright 2013 Panayiotis Lipiridis), with North Korea's redrawn for its 2026 change.
 - Country text: written for this app, with recent events looked up in December 2026.
 - Choices made: Crimea is drawn with Ukraine, Western Sahara on its own, Somaliland with Somalia, Northern Cyprus with Cyprus. The text says where something is disputed.
 - In `geo.js`, each row of `LANDS` runs: code, name, capital, capital's longitude and latitude, view centre longitude and latitude, size, region, subregion, population, area in km², income per person in US$, languages, currency, neighbours, level, hook, history, worth knowing, trick for remembering the capital.
@@ -32,7 +33,7 @@ The same website, without the phone layer, is a private Claude artifact called "
 Suggestions only, nothing's been decided:
 - Fix whatever turns up on a real iPhone
 - A way to back up and restore progress
-- Flags, currencies or city-finding modes on the globe
+- Currencies or city-finding modes on the globe
 - A daily streak or "five a day" goal
 - More topics
 - A second read of the history and philosophy text for mistakes

@@ -9,7 +9,7 @@ for(const f of fs.readdirSync('.'))if(/^\d\d-.*\.js$/.test(f)&&!order.includes(f
 for(const f of order)if(fs.existsSync(f))try{new Function(fs.readFileSync(f,'utf8'))}catch(e){bad.push(f+': '+e.message)}
 const stop=()=>{warn.forEach(w=>console.log('  look at  '+w));bad.forEach(b=>console.log('  FIX      '+b));if(bad.length){console.log('sw.js was not changed. Fix these first.');process.exit(1)}};
 if(bad.length)stop();
-const data=order.filter(f=>!['shell.js','three.min.js','app.js','capitals.js'].includes(f)).map(f=>fs.readFileSync(f,'utf8').replace(/^'use strict';/,'')).join('\n');
+const data=order.filter(f=>!['shell.js','three.min.js','app.js','capitals.js','train.js'].includes(f)).map(f=>fs.readFileSync(f,'utf8').replace(/^'use strict';/,'')).join('\n');
 global.Path2D=class{};global.Image=class{};global.window={};global.document={createElement:()=>({})};
 let D;try{D=new Function(data+';return{machines,topics,courses,SUBX,KEYS}')()}catch(e){bad.push('the topics do not load together: '+e.message);stop()}
 const{machines,topics,courses,SUBX,KEYS}=D,A=[...machines,...topics],ids=new Map(),S=new Set(['psychology','earth','ai','machines','chemistry','biology','space','quantum','relativity','physics','maths','computing',...SUBX.map(s=>s[0])]);

@@ -42,7 +42,7 @@ K('physics energy',1,'collisions','Collisions',"Momentum never goes missing.",
 ["Heavy meets light","Make the moving cart much heavier and it barely slows, while the light one shoots off at almost twice its speed."]],
 "Rockets work by the same rule. Throw gas backwards and the rocket has to go forwards, with nothing to push against needed.",
 ["m₁v₁ + m₂v₂ = constant","m is mass and v is velocity, with direction. One side can only gain what the other loses."],
-[["Two equal bouncy balls collide, one at rest. The moving one…","stops","bounces back at full speed","carries on unchanged","They swap velocities."],
+[["Two equal bouncy balls collide, one at rest. The moving one…","stops","bounces back at full speed","carries on unchanged","It hands all its speed to the other ball."],
 ["How can a rocket work in empty space?","It pushes on its own exhaust","It pushes on the air behind","It rides sunlight","Momentum of the gas one way, rocket the other."],
 ["A truck hits a parked bouncy ball. The ball leaves at up to…","twice the truck's speed","the truck's speed","half the truck's speed","From the truck's view it bounces off at the same speed."]],
 ["Moving cart's mass",.2,5,2,v=>fmt(v,1)+'× the other'],(g,s)=>{const m=g.v,v=36;if(g.ch||s.x1==null){s.x1=-80;s.x2=5;s.v1=v;s.v2=0;s.T=0}s.x1+=s.v1*g.dt*g.run;s.x2+=s.v2*g.dt*g.run;s.T+=g.dt*g.run;const w1=12+m*4,w2=16;if(s.x1+w1/2>=s.x2-w2/2&&s.v1>s.v2){const a=s.v1,b=s.v2;s.v1=((m-1)*a+2*b)/(m+1);s.v2=((1-m)*b+2*m*a)/(m+1)}if(s.T>4.2){s.x1=-80;s.x2=5;s.v1=v;s.v2=0;s.T=0}

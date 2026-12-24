@@ -18,7 +18,7 @@ K('maths calculus',1,'integral','Integral',"Find any area by slicing it up.",
 ["∫ f(x) dx = lim Σ f(xᵢ) · Δx","The stretched S stands for 'sum'. Each term is one slice: its height times its width."],
 [["What does an integral add up?","Infinitely many thin slices","The slopes at every point","Only whole numbers","Height times width, for ever thinner slices."],
 ["The integral of your speed over time gives…","distance travelled","how quickly you sped up","average speed","Speed times a bit of time is a bit of distance."],
-["Integration undoes…","finding slopes","multiplying","rounding","They're opposite operations."]],
+["Integration undoes…","finding slopes","multiplying","rounding","One goes from speed to distance, the other from distance back to speed."]],
 ["Slices",2,60,8],(g,s)=>{const n=Math.round(g.v),F=u=>.35+.45*Math.sin(u*3.4+.3)+.35*u*u,H=u=>45-F(u)*105;let A=0;for(let i=0;i<n;i++){const u=i/n,h=F(u);A+=h/n;Rc(-90+u*180,45-h*105,180/n,h*105,i%2?'rgba(27,69,184,.45)':'rgba(27,69,184,.62)',n<30?g.i:0,.8)}let E=0;for(let i=0;i<4000;i++)E+=F((i+.5)/4000)/4000;Fn(x=>H((x+90)/180),-90,90,g.a,2.6);Ln(-95,45,95,45,g.i,1.6);Tx(`slices add to ${fmt(A,3)}`,0,66,11);Tx(`exact area ${fmt(E,3)} · off by ${fmt(Math.abs(A-E)/E*100,1)}%`,0,84,9)});
 
 K('maths growth',1,'number-e','The number e',"What you get when growth never takes a break.",
@@ -320,7 +320,7 @@ K('maths logic',3,'incompleteness',"Gödel's incompleteness","Some true things c
 ["Rules added",0,8,2],(g,s)=>{const n=Math.round(g.v);s.p??=range(260,()=>{const a=rnd()*TAU,r=Math.sqrt(rnd());return[r*Math.cos(a)*96,-10+r*Math.sin(a)*78]});const cx=-16,cy=0;s.r??=24;s.r=mix(s.r,24+n*6.2,1-Math.exp(-g.dt*5));X2.beginPath();X2.ellipse(0,-10,100,82,0,0,TAU);X2.fillStyle='rgba(255,255,255,.35)';X2.fill();X2.strokeStyle=g.i;X2.lineWidth=1.6;X2.stroke();X2.save();X2.beginPath();X2.ellipse(0,-10,99,81,0,0,TAU);X2.clip();Ci(cx,cy,s.r,'rgba(27,69,184,.28)',g.b,2.4);X2.restore();for(const[x,y]of s.p)Ci(x,y,1.7,Math.hypot(x-cx,y-cy)<s.r?g.b:Q(.4));const a=-.55-n*.13,gx=cx+(s.r+8+2*Math.sin(g.t*3))*Math.cos(a),gy=cy+(s.r+8+2*Math.sin(g.t*3))*Math.sin(a);Ci(gx,gy,5,g.a);Tx('true, but unprovable',clamp(gx,-40,42),gy-11,8,'center',g.a);Tx('provable',cx,cy,9,'center',g.b);Tx('all true statements',0,84,9);Tx('there is always another one outside',0,96,8)});
 
 K('maths complex numbers',3,'riemann-zeta','Riemann hypothesis',"A million-dollar question about where a curve hits zero.",
-"Feed the zeta function points along one special line and it draws this looping path. Every time it passes through the centre is a 'zero'. Those zeros control how primes are spread.",
+"Zeta is a number machine: put a number in, get one out. Slide the input up one special line and the outputs trace this loop. When it crosses the centre, the output is zero. Those zeros control how primes are spread.",
 [["Slide along the line","The first zeros come at about 14.13, 21.02 and 25.01. Watch the path thread the exact centre each time."],
 ["The claim","In 1859 Bernhard Riemann guessed that all the interesting zeros lie on this one line. Trillions have been checked and every one does. Nobody has proved it always holds."]],
 "Hundreds of theorems begin 'if the Riemann hypothesis is true…'. A proof would earn the Clay Institute's one-million-dollar prize.",

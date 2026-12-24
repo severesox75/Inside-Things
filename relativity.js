@@ -43,7 +43,7 @@ K('relativity energy',1,'mass-energy','E = mc²',"A gram of anything holds a cit
 ["We only get crumbs","Burning converts less than a billionth of the mass. Fission frees about 0.1%, hydrogen fusion about 0.7%. Matter meeting antimatter converts all of it."]],
 "The Sun loses about 4 million tonnes of mass every second. That missing mass is the sunlight.",
 ["E = m · c²","E is energy in joules, m is mass in kilograms, c is the speed of light in metres per second."],
-[["What releases the biggest share of mass as energy?","Matter meeting antimatter","Splitting uranium in a reactor","Uranium fission","Annihilation converts 100%."],
+[["What releases the biggest share of mass as energy?","Matter meeting antimatter","Splitting uranium in a reactor","Uranium fission","All of the mass turns into energy. Even nuclear bombs convert only a tiny part."],
 ["A hot cup of tea compared with the same cup when cold has…","very slightly more mass","less mass","exactly the same mass","Extra energy means extra mass, far too little to weigh."],
 ["Where does sunlight's energy come from?","The Sun losing mass","The Sun burning gas","Friction inside the Sun","Fusion turns a small part of the hydrogen's mass into energy."]],
 ["Mass",.1,5,1,v=>fmt(v,1)+' g'],(g,s)=>{const m=g.v,h=m*5000,n=Math.round(m*20);Ci(0,-72,3+m*2.2,g.a);for(let i=0;i<8;i++){const a=i/8*TAU+g.t*.3,r=12+m*2.2+3*Math.sin(g.t*4);Ln(Math.cos(a)*r,-72+Math.sin(a)*r,Math.cos(a)*(r+6),-72+Math.sin(a)*(r+6),g.a,1.6)}

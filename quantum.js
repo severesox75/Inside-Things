@@ -205,7 +205,7 @@ K('quantum probability',1,'half-life','Half-life',"Each atom is random. The crow
 "Carbon-14 has a half-life of about 5,700 years, which is how once-living things up to about 50,000 years old are dated.",
 ["N = N₀ · (½)^(t / T)","N₀ is how many you start with, t is the time passed and T is the half-life."],
 [["After 3 half-lives, how much is left?","1/8","1/3","1/6","Halve three times: 1/2, 1/4, 1/8."],
-["An atom has survived 5 half-lives. Its chance of decaying in the next one is…","50%","almost 100%","about 3%","Atoms don't age."],
+["An atom has survived 5 half-lives. Its chance of decaying in the next one is…","50%","almost 100%","about 3%","Atoms don't age, so the odds are the same in every half-life."],
 ["Why can't carbon-14 date dinosaurs?","Nearly none would be left","They had no carbon","It only works on metal","66 million years is over 11,000 half-lives."]],
 ["Half-life",1,8,3,v=>fmt(v,1)+' s'],(g,s)=>{const N=400;if(!s.a||g.tap||g.ch){s.a=new Uint8Array(N).fill(1);s.T=0;s.c=[]}if(g.run&&s.T<g.v*6){s.T+=g.dt;const p=1-Math.pow(.5,g.dt/g.v);for(let i=0;i<N;i++)if(s.a[i]&&rnd()<p)s.a[i]=0}
  const n=s.a.reduce((a,b)=>a+b);if(!s.c.length||s.T-s.c.at(-1)[0]>.05)s.c.push([s.T,n]);for(let i=0;i<N;i++)Ci(-93+(i%20)*4.9,-88+Math.floor(i/20)*5.6+8,1.9,s.a[i]?g.a:Q(.25));

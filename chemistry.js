@@ -332,7 +332,7 @@ K('chemistry organic',2,'functional-groups','Functional groups',"Swap one end of
 "A plain carbon chain is dull. Stick a small cluster of other atoms on the end and you get booze, vinegar, fruit smells or fish stink. That cluster, the functional group, does the reacting.",
 [["Same tail, new personality","All of these have two carbons in the chain. Only the end changes. That's how chemists organise millions of molecules: by group, not one by one."],
 ["Join two together","An alcohol plus an acid makes an ester and water. Esters are behind many fruit smells. Banana lollies are mostly a single one."]],
-"Aspirin is willow bark's sore-stomach chemical with one group swapped for a gentler one.",
+"Willow bark's painkiller is rough on the stomach. Swap one group on it and you get aspirin, which is gentler.",
 ["R−OH alcohol     R−COOH acid     R−COO−R′ ester     R−NH₂ amine","R stands for 'the rest of the molecule'. It's chemistry's way of saying it doesn't much matter."],
 [["What is a functional group?","The cluster that does the reacting","The longest chain in a molecule","A set of people studying chemistry","It gives a molecule its typical behaviour."],
 ["Many fruity smells come from…","esters","amines","plain hydrocarbons","Made by joining an alcohol and an acid."],

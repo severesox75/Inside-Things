@@ -11,7 +11,7 @@ const stop=()=>{warn.forEach(w=>console.log('  look at  '+w));bad.forEach(b=>con
 if(bad.length)stop();
 const data=order.filter(f=>!['shell.js','three.min.js','app.js','capitals.js','train.js'].includes(f)).map(f=>fs.readFileSync(f,'utf8').replace(/^'use strict';/,'')).join('\n');
 global.Path2D=class{};global.Image=class{};global.window={};global.document={createElement:()=>({})};
-let D;try{D=new Function(data+';return{machines,topics,courses,SUBX,KEYS}')()}catch(e){bad.push('the topics do not load together: '+e.message);stop()}
+let D;try{D=new Function(data+';return{machines,topics,courses,SUBX,KEYS,WORLD,FLAGT,flagKin}')()}catch(e){bad.push('the topics do not load together: '+e.message);stop()}
 const{machines,topics,courses,SUBX,KEYS}=D,A=[...machines,...topics],ids=new Map(),S=new Set(['psychology','earth','ai','machines','chemistry','biology','space','quantum','relativity','physics','maths','computing',...SUBX.map(s=>s[0])]);
 if(process.argv[2]=='ids'){for(const t of A)console.log(`${t.id} | ${t.name} | ${t.tags[0]} | level ${t.lv}`);process.exit()}
 const newer=new Set(order.filter(f=>/^\d\d-/.test(f)).flatMap(f=>[...fs.readFileSync(f,'utf8').matchAll(/^(?:add|IDEO)\('([^']+)'/gm)].map(m=>m[1])));
@@ -21,6 +21,8 @@ for(const t of A){const E=x=>bad.push(t.id+': '+x);if(ids.has(t.id))E('id used t
  if(t.hook.length>78)E('hook is '+t.hook.length+' characters, 78 at most');if(t.cards.length<2)E('needs 2 cards');[t.intro,...t.cards.map(c=>c[1]),t.use].forEach((c,i)=>{if(c.length>262)E(`text ${i} is ${c.length} characters, too long for a card`)});
  if(/[\u2013\u2014]/.test([t.name,t.hook,t.intro,t.use,...t.cards.flat(),...t.quiz.flat()].join(' ')))E('has a dash, use a comma or full stop')}
 for(const c of courses){let p=0;if(c.ids.length<3)bad.push(`course ${c.id} has fewer than 3 topics`);for(const i of c.ids){const t=ids.get(i);if(!t){bad.push(`course ${c.id} lists ${i}, which does not exist`);continue}if(t.lv<p)bad.push(`course ${c.id}: ${i} is out of order`);p=t.lv}}
+/* every country needs a flag line, its colours in words if it shares a layout, enough safe wrong answers, and its picture */
+{const{WORLD,FLAGT,flagKin}=D;for(const c of WORLD){const f=FLAGT[c.k],E=x=>bad.push(`flag of ${c.name}: ${x}`);if(!f){E('missing from flags.js');continue}if(!f.t)E('needs a line on how to remember it');if(f.t?.length>190)E('line is '+f.t.length+' characters, 190 at most');if(f.g&&!f.w)E('shares a layout, so needs its colours in words');if(/[\u2013\u2014]/.test(f.w+f.t))E('has a dash, use a comma or full stop');if(flagKin(c).length<9)E('too few safe wrong answers');if(!fs.existsSync(`flags-big-${Math.floor(c.i/15)}.webp`))E('big picture missing')}for(const k in FLAGT)if(!WORLD.some(c=>c.k==k))bad.push('flags.js has '+k+', which is not a country')}
 /* ids that were there before must still be there, or progress is lost */
 const LF='context/ids.txt',had=fs.existsSync(LF)?fs.readFileSync(LF,'utf8').trim().split('\n'):[];for(const i of had)if(!ids.has(i))bad.push(i+' has gone or been renamed, which loses saved progress. If you meant it, remove it from '+LF);
 console.log(`${A.length} topics, ${courses.length} courses`);stop();fs.writeFileSync(LF,[...ids.keys()].join('\n')+'\n');

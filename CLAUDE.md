@@ -38,17 +38,18 @@ Update this section when it changes.
 | `courses.js` | Older courses. Newer ones are declared at the top of a topic file |
 | `geo.js` | Borders and every country's facts. One huge line, so use exact find and replace |
 | `world.js` | Country pages, the globe and country quizzes |
-| `capitals.js` | The World page: globe and capitals trainer |
+| `capitals.js` | The World page: globe, and the capitals and flags trainers |
+| `flags.js` | How to remember each flag, its colours in words, and which flags look alike |
 | `train.js` | The Train button: a menu of self-improvement tools (`TOOLS`): reaction time, number and pattern memory, mental maths, speed reading |
 | `search.js` | `KEYS` (search words for each topic), then the search engine, synonyms and typo handling |
 | `app.js` | The feed, cards, quizzes, courses, Profile page, search screen, 3D engine and drawing loop |
 | `index.html` | Page layout, dialogs, most of the CSS, and the order scripts load in |
 | `shell.js`, `app.css` | Phone layer: bottom bar, switching between pages, settings, install message, folded-away text |
 | `sw.js` | Offline copy. `context/check.js` updates it. Don't edit it by hand |
-| `three.min.js`, `*.woff2`, `flags.webp`, `icon-*.png` | Library, fonts, pictures. Leave alone |
+| `three.min.js`, `*.woff2`, `flags.webp`, `flags-big-*.webp`, `icon-*.png` | Library, fonts, pictures. Leave alone |
 
 ## How it fits together
-- Every file is a **classic script sharing one global scope**, loaded in the order in `index.html`: `shell`, `three`, 3D and older topics, `scenes`, `geo`, `world`, numbered files, `courses`, `search`, `app`, `capitals`, `train`. A new top-level `const` can clash with another file, so wrap private code in `{ }`.
+- Every file is a **classic script sharing one global scope**, loaded in the order in `index.html`: `shell`, `three`, 3D and older topics, `scenes`, `geo`, `world`, `flags`, numbered files, `courses`, `search`, `app`, `capitals`, `train`. A new top-level `const` can clash with another file, so wrap private code in `{ }`.
 - `machines` holds the 3D items and `topics` everything else. `tags[0]` is the subject and sets the colours.
 - `ctl` is the slider: `[label, min, max, start, format]`. `draw(g, s)` runs every frame. `s` is the topic's own state and is **wiped when it scrolls away**, so create things in it lazily (`s.x ??= …`).
 - A topic's HTML is only built when the feed needs it, and far-off canvases are freed. Keep it that way: 1,000 at once would kill a phone.
@@ -60,11 +61,13 @@ Update this section when it changes.
 - Save and ? buttons on each topic are stored in `inside-things-marks` as `{save:{id:time},ask:{id:time}}`. Saved, in Profile, lists both. The owner may later connect an API to ask follow-up questions about the ? ones.
 - Capitals: 5 right in a row means mastered. A right answer only counts if 3 other questions came in between (or it's due), and never in that country's own quiz, where it was just read. A miss goes back to 0. The record is `log` in `inside-things-caps`: right in a row, times right and wrong.
 - Finishing a country in the feed counts its capital as learnt. Learnt ones are slipped into "Learn 5 new ones" (6), country quizzes (2) and the mixed quiz (2 of its 10). `capitals.js` picks them through `window.__caps`.
+- Flags use the same trainer and rules as capitals, switched at the top of the World page (`S.deck`). Their record is separate, in `inside-things-flags`. Finishing a country doesn't count its flag as learnt. Once some are learnt, one of the two earlier questions in country and mixed quizzes is a flag.
+- **A flag question must never depend on telling colours apart.** Flags that share a layout letter in `flags.js` (Ireland and Ivory Coast, Chad and Romania) are never offered against each other, and their colours are written in words under the picture.
 - Train: records are in `inside-things-train`, one list per tool, and the shapes are at the top of `train.js`. Only finished sessions are saved. Reaction taps before the light, under 100 ms or over 2 seconds are redone. Speed reading uses level 1 and 2 topics whose answers are in their own text, and only counts with 3 of 4 right. New tools are an entry in `TOOLS`, which gives them scores, a chart and history.
 - Train sessions can carry tags (`TAGS`, saved as `g`). No tag means regular. Pages open on Everything, and a new score is compared with recent regular ones. Guest scores stay in memory and are never saved. The rest of the app reads Train through `window.__train` (`open`, `scores`, `stats`).
 - Never let colour alone carry meaning. Pair it with a tick, cross, words or a big difference in brightness.
 - Reviews fall due after 10 minutes, then 1, 2, 3, 5, 7, 21 and 60 days, so mastered ones still get checked.
-- `flags.webp` is one picture, 15 flags a row, in country name order. Adding or renaming a country shifts them all.
+- `flags.webp` is one picture, 15 flags a row, in country name order. Adding or renaming a country shifts them all. `flags-big-0` to `13` are the same flags at 320 by 240, 15 to a sheet, laid out as described in `flags.js`. If a flag changes, update both.
 
 ## Adding topics
 1. Add to a numbered file, or make `25-name.js` and put its `<script>` tag in `index.html` after the last numbered one.
@@ -74,7 +77,7 @@ Update this section when it changes.
 `node context/check.js ids` lists every topic, so you can avoid repeats.
 
 ## Never change
-- **Topic ids or the saved-progress keys** (`inside-things-seen`, `-quiz`, `-mind`, `-app`, `-caps`, `-find`, `-marks`, `-train` in localStorage). Progress would be lost. The check compares against `context/ids.txt`.
+- **Topic ids or the saved-progress keys** (`inside-things-seen`, `-quiz`, `-mind`, `-app`, `-caps`, `-find`, `-marks`, `-train`, `-flags` in localStorage). Progress would be lost. The check compares against `context/ids.txt`.
 - The order of cards or quiz questions in an existing topic, for the same reason.
 - The rule that nothing loads from another site. It has to work with no signal.
 
@@ -96,5 +99,6 @@ Update this section when it changes.
 ## Known gaps
 - Most likely iPhone trouble spots: the keyboard covering search results, the notch and home bar, and dragging the globe.
 - Most history, philosophy and science text came from an AI's own knowledge, with only shaky or recent facts looked up. Expect the odd mistake.
+- Flags were checked in December 2026. North Korea's new shape and thicker white lines (2026) and Honduras's return to dark blue (January 2026) are in. The North Korean lines are drawn from news reports, as no full official drawing was found. All flags are drawn 4 by 3, though real ones vary. Afghanistan shows the one the UN flies.
 - Country facts date from December 2026. Capitals that differ from other lists on purpose: Equatorial Guinea is Ciudad de la Paz (changed January 2026), Sri Lanka is Sri Jayawardenepura Kotte, Eswatini is Mbabane.
 - Progress has no backup. Clearing Safari's data loses it.

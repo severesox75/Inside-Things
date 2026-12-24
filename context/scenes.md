@@ -52,5 +52,7 @@ a, b and c change with the subject. "Dark" means dark background, white text.
 | ideas | light | dark pink `#7a2352` | blue `#2a4d8f` | dark green `#1d6b4a` |
 | philosophy | dark | yellow `#ffcf5c` | light blue `#8fd3ff` | light red `#ff9db0` |
 | scihist | light | red `#a62f1a` | dark blue `#1f4f7a` | dark green `#2f6b35` |
+| debate | dark | yellow `#ffd24d` | light red `#ff9a86` | light teal `#86e0d0` |
+| people | dark | yellow `#ffd05e` | light blue `#8fd0ff` | light green `#9ff0b8` |
 | world | dark | orange `#ffb52e` | red `#ff6b5e` | light green `#8fe3c8` |
 

@@ -4,7 +4,7 @@ An "intelligent doom scroller". You swipe through full-screen topics, and each o
 
 **Open the app:** https://severesox75.github.io/Inside-Things/
 
-- **1,034 topics** in 21 subjects, and **105 courses** from easiest to hardest
+- **1,132 topics** in 23 subjects, and **116 courses** from easiest to hardest
 - **197 country packets** with maps, flags, history and stats, and a **capitals trainer** that brings back the ones you miss
 - **Search** that copes with typos and nicknames
 - Installs on a phone, runs full screen and works with no signal

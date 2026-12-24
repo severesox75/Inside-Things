@@ -30,7 +30,7 @@ Update this section when it changes.
 ## Which file does what
 | File | What's in it |
 |---|---|
-| `01-food.js` to `24-science-history.js` | 493 topics in the short `add(...)` format. **New topics go in files like these** |
+| `01-food.js` to `29-paradoxes.js` | 591 topics in the short `add(...)` format. **New topics go in files like these** |
 | `quantum`, `relativity`, `space`, `physics`, `maths`, `chemistry`, `biology`, `computing`, `psychology`, `earth`, `ai`, `everyday` `.js` | Older topics, in the longer `K(...)` format |
 | `machines`, `space3d`, `bio3d`, `everyday3d` `.js` | 3D models |
 | `sim.js` | Drawing kit and most subject colours |
@@ -70,7 +70,7 @@ Update this section when it changes.
 - `flags.webp` is one picture, 15 flags a row, in country name order. Adding or renaming a country shifts them all. `flags-big-0` to `13` are the same flags at 320 by 240, 15 to a sheet, laid out as described in `flags.js`. If a flag changes, update both.
 
 ## Adding topics
-1. Add to a numbered file, or make `25-name.js` and put its `<script>` tag in `index.html` after the last numbered one.
+1. Add to a numbered file, or make `30-name.js` and put its `<script>` tag in `index.html` after the last numbered one.
 2. Add search words to `KEYS` in `search.js`: `"topic-id":"words people would type",`
 3. Run the check, then look at each one.
 

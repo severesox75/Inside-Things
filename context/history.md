@@ -10,6 +10,7 @@ Built in one long chat with Claude, December 2026.
 6. **The short topic format.** Ready-made scenes, a one-line format and a single check command, so hundreds could be added at a time. Then everyday machines, the body, economics, business, ideologies, food, words and more, up to 755.
 7. **Countries, capitals trainer, philosophy and science history.** 1,034 topics.
 8. **Search**, and a full test of the app, which found and fixed four bugs.
+9. **Planets, big questions, old businesses, people and paradoxes.** 98 topics, each looked up before writing. Conversation starters are ideas people can argue about, not trivia, because the owner asked for that. 1,132 topics.
 
 ## Decisions worth keeping
 - **No framework or build chain.** Files load as they are, so nothing rots and it opens from a folder.

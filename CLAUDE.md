@@ -39,7 +39,7 @@ Update this section when it changes.
 | `geo.js` | Borders and every country's facts. One huge line, so use exact find and replace |
 | `world.js` | Country pages, the globe and country quizzes |
 | `capitals.js` | The World button: globe and capitals trainer |
-| `train.js` | The Train button: a menu of self-improvement tools (`TOOLS`), starting with the reaction time test |
+| `train.js` | The Train button: a menu of self-improvement tools (`TOOLS`): reaction time, number and pattern memory, mental maths, speed reading |
 | `search.js` | `KEYS` (search words for each topic), then the search engine, synonyms and typo handling |
 | `app.js` | The feed, cards, quizzes, courses, search screen, 3D engine and drawing loop |
 | `index.html` | Page layout, dialogs, most of the CSS, and the order scripts load in |
@@ -57,7 +57,8 @@ Update this section when it changes.
 - Save and ? buttons on each topic are stored in `inside-things-marks` as `{save:{id:time},ask:{id:time}}`. The Saved button in the bar lists both. The owner may later connect an API to ask follow-up questions about the ? ones.
 - Capitals: 5 right in a row means mastered. A right answer only counts if 3 other questions came in between (or it's due), and never in that country's own quiz, where it was just read. A miss goes back to 0. The record is `log` in `inside-things-caps`: right in a row, times right and wrong.
 - Finishing a country in the feed counts its capital as learnt. Learnt ones are slipped into "Learn 5 new ones" (6), country quizzes (2) and the mixed quiz (2 of its 10). `capitals.js` picks them through `window.__caps`.
-- Train: a reaction session is 5 tries, saved in `inside-things-train` as `{react:[{t:time,v:[5 times in ms]}]}` only once all 5 are done. Taps before the light, under 100 ms or over 2 seconds are redone, not counted. New tools go in `TOOLS` and keep their own list in the same record.
+- Train: records are in `inside-things-train`, one list per tool, and the shapes are at the top of `train.js`. Only finished sessions are saved. Reaction taps before the light, under 100 ms or over 2 seconds are redone. Speed reading uses level 1 and 2 topics whose answers are in their own text, and only counts with 3 of 4 right. New tools are an entry in `TOOLS`, which gives them scores, a chart and history.
+- Never let colour alone carry meaning. Pair it with a tick, cross, words or a big difference in brightness.
 - Reviews fall due after 10 minutes, then 1, 2, 3, 5, 7, 21 and 60 days, so mastered ones still get checked.
 - `flags.webp` is one picture, 15 flags a row, in country name order. Adding or renaming a country shifts them all.
 

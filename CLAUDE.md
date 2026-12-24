@@ -54,7 +54,9 @@ Update this section when it changes.
 - The feed (`choose` in `app.js`) scores every topic on level, what you've just finished, what you skip or like, review timing and variety. The same subject never comes twice in a row.
 - "Done" means 60% of cards read, 2 of 3 quiz questions right, or "I know this".
 - Save and ? buttons on each topic are stored in `inside-things-marks` as `{save:{id:time},ask:{id:time}}`. The Saved button in the bar lists both. The owner may later connect an API to ask follow-up questions about the ? ones.
-- Capitals come back after about 10 minutes, then 1, 3, 7, 21 and 60 days. A miss starts again.
+- Capitals: 5 right in a row means mastered. A right answer only counts if 3 other questions came in between (or it's due), and never in that country's own quiz, where it was just read. A miss goes back to 0. The record is `log` in `inside-things-caps`: right in a row, times right and wrong.
+- Finishing a country in the feed counts its capital as learnt. Learnt ones are slipped into "Learn 5 new ones" (6), country quizzes (2) and the mixed quiz (2 of its 10). `capitals.js` picks them through `window.__caps`.
+- Reviews fall due after 10 minutes, then 1, 2, 3, 5, 7, 21 and 60 days, so mastered ones still get checked.
 - `flags.webp` is one picture, 15 flags a row, in country name order. Adding or renaming a country shifts them all.
 
 ## Adding topics

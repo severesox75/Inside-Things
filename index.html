@@ -19,15 +19,20 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-he
 </style></head><body>
 <style>
 header{flex:none;display:flex;align-items:center;background:#0c0c0e;color:#fff;padding:0 4px 0 16px}
-header h1{font-size:23px;flex:1;white-space:nowrap}header button{font-weight:500;white-space:nowrap}
+header h1{font-size:23px;flex:1;white-space:nowrap}header nav{display:flex}header button{font-weight:500;white-space:nowrap}header [aria-current]{box-shadow:inset 0 -3px #ffd84a}
+#app{flex:1;min-height:0;position:relative}#home{height:100%;display:flex;flex-direction:column}#view{flex:1;min-height:0;position:relative}
+#all{position:absolute;top:0;right:4px;width:48px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;background:var(--f);color:var(--i)}#all svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+/* Courses, World, Train and Profile are pages that sit over the feed and leave the bar showing */
+dialog.pg{position:absolute;inset:0;overflow:hidden auto}#td.trial{position:fixed;z-index:9}
 </style>
-<header><h1>Inside things</h1><button id="crs">Courses</button><button id="quizall">Quiz</button><button id="svd">Saved</button><button id="all">Search</button><button id="wld">World</button><button id="trn">Train</button></header>
+<header><h1>Inside things</h1><nav aria-label="Main"><button id="hom">Feed</button><button id="crs">Courses</button><button id="wld">World</button><button id="trn">Train</button><button id="me">Profile</button></nav></header>
+<div id="app"><div id="home">
 <div id="flt" hidden><span></span><button>Clear</button></div>
 <style>
 #flt{display:flex;align-items:center;justify-content:space-between;background:#ffd84a;color:#17161f;padding-left:16px;font-weight:600}#flt[hidden]{display:none}#flt button{min-height:36px}
-#feed{flex:1;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;min-height:0}
+#feed{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;min-height:0}
 #feed>section{height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);background:var(--f);color:var(--i);position:relative}
-.head{padding:10px 16px 0}.head h2{font-size:clamp(34px,8.6vw,52px)}.head p{max-width:34em;line-height:1.3}.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-10px -12px -6px 0}.top small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.top .kn{flex:none;font-size:14px;font-weight:600;text-decoration:underline;padding:0 12px}.kn[hidden]{display:none}.head small{display:block;line-height:44px;font-size:14px;font-weight:600;opacity:.85}
+.head{padding:10px 16px 0}.head h2{font-size:clamp(34px,8.6vw,52px)}.head p{max-width:34em;line-height:1.3}.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-10px 38px -6px 0}.top small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.top .kn{flex:none;font-size:14px;font-weight:600;text-decoration:underline;padding:0 12px}.kn[hidden]{display:none}.head small{display:block;line-height:44px;font-size:14px;font-weight:600;opacity:.85}
 .stage{position:relative;min-height:0}.stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
 .panel{background:var(--bg);color:var(--ink);padding:4px 0 6px}
 .pull{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:4px 4px 0 16px;font-weight:500;column-gap:8px}
@@ -40,15 +45,16 @@ header h1{font-size:23px;flex:1;white-space:nowrap}header button{font-weight:500
 .nav{display:flex;align-items:center;justify-content:space-between;padding:0 4px;color:var(--soft)}
 .nav button{color:var(--ink);font-weight:600}.nav button:disabled{opacity:.3}
 @media(max-height:640px){.cards{height:132px}.head p{display:none}}
-@media(min-width:900px){#feed>section{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 400px}.head{padding:24px 32px 0}.panel{grid-column:2;grid-row:1/3;display:flex;flex-direction:column;justify-content:center;padding:16px 12px}.cards{height:300px;font-size:18px}.cards h3{font-size:34px;margin-bottom:8px}.eq{font-size:22px}}
+@media(min-width:900px){#feed>section{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 400px}.head{padding:24px 32px 0}#all{right:416px;top:14px}.panel{grid-column:2;grid-row:1/3;display:flex;flex-direction:column;justify-content:center;padding:16px 12px}.cards{height:300px;font-size:18px}.cards h3{font-size:34px;margin-bottom:8px}.eq{font-size:22px}}
 #fail{padding:16px;background:#ffe08a;color:#222}
 dialog{border:0;padding:0;margin:0;max-width:none;max-height:none;width:100%;height:100%;background:var(--bg);color:var(--ink)}
 dialog>div{display:flex;align-items:center;background:#0c0c0e;color:#fff;padding:0 4px 0 16px;position:sticky;top:0;z-index:2}dialog>div h2{flex:1;font-size:23px}
 </style>
 <p id="fail" hidden>The 3D models couldn't start in this browser. Everything else still works.</p>
-<main id="feed"></main>
+<div id="view"><main id="feed"></main><button id="all" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="7"/><path d="M15.700 15.700L21 21"/></svg></button></div>
+</div>
 <style>
-.tools{padding:12px 16px 4px;display:grid;gap:10px}.tools input{font:inherit;height:46px;padding:0 12px;border:1.5px solid var(--soft);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
+.tools{padding:12px 16px 4px;display:grid;gap:10px}#dlg .fr{order:0;margin:0;top:0;bottom:auto;padding:calc(8px + env(safe-area-inset-top)) 16px 8px 4px;gap:4px}#dlg .fr button{flex:none;width:44px;padding:0;margin:0;background:none;color:#fff;display:grid;place-items:center}.fr svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.fr input{flex:1;font:inherit;height:46px;padding:0 16px;border:0;border-radius:23px;background:#fff;color:#15161a;color-scheme:light}#dlg{padding-top:0!important}
 .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}.chips button{flex:none;border:1.5px solid var(--line);border-radius:22px;padding:0 14px;font-weight:500}.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #sum{color:var(--soft)}#go,#rand{justify-self:start;margin:0}#rand{outline:1.5px solid var(--line)}
 #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));margin-top:10px}
@@ -57,7 +63,7 @@ dialog>div{display:flex;align-items:center;background:#0c0c0e;color:#fff;padding
 #past{display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--soft)}#past button{border:1.5px solid var(--line);border-radius:22px;padding:0 14px;font-weight:500;color:var(--ink)}#past .x{border:0;text-decoration:underline;padding:0 6px}#dlg.q #lev,#dlg.q #tagc,#dlg.q #rand,#dlg.q #past{display:none}#dlg.q .tools{grid-template-columns:auto 1fr;align-items:center}#dlg.q .tools>*{grid-column:1/-1}#dlg.q #go:not([hidden]){grid-column:2;grid-row:3;justify-self:end;min-height:40px}#dlg.q #sum:has(~#go:not([hidden])){grid-column:1;grid-row:3}
 #more button{display:flex;width:100%;align-items:center;gap:10px;text-align:left;padding:8px 16px;min-height:54px;border-bottom:1px solid var(--line)}#more span{flex:1}#more b{display:block}#more i{font-style:normal;font-weight:600}
 </style>
-<dialog id="dlg" aria-label="Search"><div><h2>Search</h2><button id="close">Close</button></div><section class="tools"><input id="find" type="search" placeholder="Try coffee, Einstein or Tokyo" aria-label="Search topics" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><div id="past"></div><section class="chips" id="subj" aria-label="Subject"></section><section class="chips" id="lev" aria-label="Level"></section><section class="chips" id="tagc" aria-label="Tag"></section><p id="sum"></p><button class="big" id="rand" style="--a:#17161f">Surprise me</button><button class="big" id="go" style="--a:#1b45b8"></button></section><section id="more"></section><section id="list"></section></dialog>
+<dialog id="dlg" aria-label="Search"><div class="fr"><button id="close" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button><input id="find" type="search" placeholder="Try coffee, Einstein or Tokyo" aria-label="Search topics" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></div><section class="tools"><div id="past"></div><section class="chips" id="subj" aria-label="Subject"></section><section class="chips" id="lev" aria-label="Level"></section><section class="chips" id="tagc" aria-label="Tag"></section><p id="sum"></p><button class="big" id="rand" style="--a:#17161f">Surprise me</button><button class="big" id="go" style="--a:#1b45b8"></button></section><section id="more"></section><section id="list"></section></dialog>
 <style>
 #qz section{max-width:640px;margin:0 auto;padding:22px 16px 40px;display:grid;gap:12px}#qz h3{font-size:30px}#qz .o{border:2px solid var(--line);border-radius:8px;text-align:left;padding:12px 14px;min-height:54px;font-weight:500}
 #qz .o.y{background:#0a7a52;border-color:#0a7a52;color:#fff}#qz .o.n{background:#b3261e;border-color:#b3261e;color:#fff}#qz .from{color:var(--soft)}#qz .big{justify-self:start;--a:#1b45b8}#qz .bar{height:6px;background:var(--line)}#qz .bar i{display:block;height:100%;background:#1b45b8}
@@ -70,7 +76,7 @@ dialog>div{display:flex;align-items:center;background:#0c0c0e;color:#fff;padding
 #cl article>div{display:flex;align-items:center;gap:12px;font-weight:600}#cl .cg{background:var(--i);color:var(--f);border-radius:6px;padding:0 20px;font-weight:600}#cl summary{padding:12px 0 2px;font-weight:600;cursor:pointer}#cl ol{margin:0;padding-left:26px}#cl li button{text-align:left;padding:0;min-height:40px;text-decoration:underline}
 #cl .lv{background:none;color:var(--ink);padding:6px 0 12px;border-radius:0;border-bottom:1.5px solid var(--line)}#cl .lv p{color:var(--soft)}#cl .lv .pg{color:#1b7f5a}#cl .lv>div{gap:6px;flex-wrap:wrap}#cl .lv [data-s]{padding:0 12px;font-size:15px}
 </style>
-<dialog id="cd" aria-label="Courses"><div><h2>Learn</h2><button id="cx">Close</button></div><section id="tabs"><button data-t="c">Courses</button><button data-t="l">My level</button></section><section id="cl"></section></dialog>
+<dialog id="cd" aria-label="Courses"><div><h2>Courses</h2><button id="cx">Close</button></div><section id="tabs"><button data-t="c">Courses</button><button data-t="l">My level</button></section><section id="cl"></section></dialog>
 <style>
 .nav .mk{width:44px;padding:0;flex:none;border-radius:8px;display:grid;place-items:center}.mk svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.nav .mk[aria-pressed=true]{background:var(--ink);color:var(--bg)}.mk[aria-pressed=true] .bm{fill:currentColor}
 .toast{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:#0c0c0e;color:#fff;border-radius:8px;padding:9px 14px;font-weight:600;line-height:1.25;text-align:center;pointer-events:none;z-index:1}
@@ -91,13 +97,11 @@ dialog>div{display:flex;align-items:center;background:#0c0c0e;color:#fff;padding
 #wb .wl small{color:var(--soft);font-size:14px;white-space:nowrap}#wb .wl[data-f=m] li:not([data-s=m]),#wb .wl[data-f=l] li:not([data-s=l]),#wb .wl[data-f=n] li:not([data-s=n]){display:none}#wb .pg.two{display:flex}#wb .pg.two i+i{background:#f7cf5c}
 .run{display:flex;align-items:center;gap:10px;min-height:24px;font-weight:600;line-height:1.25}.pips{display:inline-flex;gap:5px;flex:none}.pips i{width:12px;height:12px;border-radius:50%;border:2px solid #2f9a57;box-sizing:border-box}.pips i.on{background:#2f9a57}
 #wb .src{color:var(--soft);font-size:14px}#wb h3{font-size:36px}#wb .qh{display:flex;align-items:center;gap:14px}#wb .cap{margin-top:-8px}#wb .os{display:grid;grid-template-columns:1fr 1fr;gap:8px}#wb .o{border:2px solid var(--line);border-radius:8px;min-height:58px;padding:8px 10px;font-weight:600;line-height:1.15}#wb .o.y{background:#0a7a52;border-color:#0a7a52;color:#fff}#wb .o.n{background:#b3261e;border-color:#b3261e;color:#fff}#wb .yn{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-@media(max-width:420px){header{gap:0}header h1{font-size:17px;white-space:nowrap}header button{padding:0 7px;font-size:14px}}
 </style>
 <dialog id="wd" aria-label="World and capitals"><div><h2 id="wt">World</h2><button id="wx">Close</button></div><section id="wb"></section></dialog>
 <style>
 #tb{width:100%;max-width:640px;margin:0 auto;padding:16px 16px 40px;display:grid;gap:14px;align-content:start}#tb .soft{color:var(--soft)}#tb h3{font-size:30px}#tb .big{--a:#1b45b8;margin:0;min-height:54px}#tb .bk{justify-self:start;padding:0;margin:-8px 0 -8px;font-weight:600;text-decoration:underline}
-@media(max-width:350px){header button{font-size:12px!important}}
-.ts{display:grid;gap:4px}.ts button{display:flex;align-items:center;gap:14px;text-align:left;padding:10px 0;line-height:1.3;border-bottom:1.5px solid var(--line)}.ts i{flex:none;width:60px;height:60px;border-radius:8px;background:#ffd84a;color:#17161f;display:grid;place-items:center}.ts svg{width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ts b{display:block;font:600 27px/1.05 "Barlow Condensed","Arial Narrow",sans-serif;margin-bottom:2px}.ts small{display:block;font-size:14px;font-weight:600;color:var(--soft);margin-top:2px}
+.ts{display:grid;gap:4px}.ts button{display:flex;align-items:center;gap:14px;text-align:left;padding:10px 0;line-height:1.3;border-bottom:1.5px solid var(--line)}.ts i{flex:none;width:60px;height:60px;border-radius:8px;background:#ffd84a;color:#17161f;display:grid;place-items:center}.ts svg{width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ts em{font-style:normal}.ts b{display:block;font:600 27px/1.05 "Barlow Condensed","Arial Narrow",sans-serif;margin-bottom:2px}.ts small{display:block;font-size:14px;font-weight:600;color:var(--soft);margin-top:2px}
 #tb .now h3{font-size:64px}#tb ol{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}#tb ol li{border:1.5px solid var(--line);border-radius:8px;text-align:center;padding:8px 0;font-weight:600;font-size:18px;min-height:58px}#tb ol .b{background:#ffd84a;border-color:#ffd84a;color:#17161f}#tb ol small{display:block;font-size:13px;line-height:1.1}
 #tb dl{margin:0;display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:8px;border-block:1.5px solid var(--line);padding:12px 0}#tb dt{color:var(--soft);font-size:14px}#tb dd{margin:0;font-weight:600;font-size:20px}
 #tb .md{display:flex;gap:6px}#tb .md button{flex:1;border:1.5px solid var(--line);border-radius:22px;font-weight:600;padding:0 8px}#tb .md button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -115,6 +119,12 @@ dialog>div{display:flex;align-items:center;background:#0c0c0e;color:#fff;padding
 #rd{display:grid;gap:10px;font-size:calc(18px*var(--z,1));line-height:1.5}#rd h4{margin:4px 0 -8px;font-size:1em;font-weight:600}#rd>p:not(.soft){font-size:1em}#rd .op{border:2px solid var(--line);border-radius:8px;text-align:left;padding:12px 14px;min-height:54px;font-weight:500}#rd .y{background:#0a7a52;border-color:#0a7a52;color:#fff}#rd .n{background:#b3261e;border:2px dashed #fff;color:#fff}#rd .bk{margin:0}
 </style>
 <dialog id="td" aria-label="Train"><div><h2 id="tt">Train</h2><button id="tx">Close</button></div><section id="tb"></section></dialog>
+<style>
+#pb{width:100%;max-width:640px;margin:0 auto;padding:6px 16px 32px}#pb h3{font-size:30px;margin:26px 0 8px}#pb dl{margin:0;display:grid;grid-template-columns:1fr 1fr;border-top:1.5px solid var(--line)}#pb dl div{padding:10px 0;border-bottom:1.5px solid var(--line)}#pb dt{color:var(--soft);font-size:15px}#pb dd{margin:0;font:600 34px/1.1 "Barlow Condensed","Arial Narrow",sans-serif}#pb dd small{font:500 15px Barlow,sans-serif;color:var(--soft)}
+#pb .ln{display:flex;width:100%;align-items:center;gap:12px;text-align:left;padding:8px 0;min-height:52px;border-bottom:1.5px solid var(--line);line-height:1.25}#pb .ln b{flex:1;font-weight:600}#pb .ln span{color:var(--soft);text-align:right}
+</style>
+<dialog id="pf" aria-label="Profile"><div><h2>Profile</h2><button id="cog">Settings</button><button id="px">Close</button></div><section id="pb"><div class="ts"><button id="svd"><i></i><span><b>Saved</b><em></em></span></button><button id="quizall"><i></i><span><b>Quiz</b><em>Ten mixed questions, starting with ones you missed.</em></span></button><button id="mylv"><i></i><span><b>My level</b><em>How well the feed thinks you know each subject.</em></span></button></div><section id="stats"></section></section></dialog>
+</div>
 <link rel="stylesheet" href="app.css"><script src="shell.js"></script>
 <script src="three.min.js"></script>
 <script src="machines.js"></script>

@@ -1,12 +1,17 @@
 'use strict';
 /* Runs before the topics load: settings, the text panel and offline support */
 {
-const B=document.body,H=document.querySelector('header'),get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},S=Object.assign({size:1,save:false,shut:true,ins:false},get('inside-things-app',{})),keep=()=>{try{localStorage.setItem('inside-things-app',JSON.stringify(S))}catch{}};
+const B=document.body,get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},S=Object.assign({size:1,save:false,shut:true,ins:false},get('inside-things-app',{})),keep=()=>{try{localStorage.setItem('inside-things-app',JSON.stringify(S))}catch{}};
 const phone=matchMedia('(max-width:899px)');window.__shut=()=>S.shut&&phone.matches;
 const apply=()=>{document.documentElement.style.setProperty('--z',S.size);window.__save=S.save;B.classList.toggle('shut',S.shut)};apply();
-const I={crs:'<path d="M3 7l9-4 9 4-9 4zM7 9.500v5c0 1.500 2.500 2.500 5 2.500s5-1 5-2.500v-5M21 7v6"/>',quizall:'<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.300-1 .8-1 1.700M12 16.800v.1"/>',svd:'<path d="M6 3h12v18l-6-5-6 5z"/>',all:'<circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/>',wld:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.500 6 3.500 9s-.500 6-3.500 9c-3-3-3.500-6-3.500-9S9 6 12 3z"/>',trn:'<path d="M13 2L5 13h6l-1 9 8-11h-6z"/>',cog:'<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.500"/><circle cx="8" cy="17" r="2.500"/>'};
-const c=document.createElement('button');c.id='cog';c.textContent='Settings';H.append(c);
-for(const k in I){const b=document.getElementById(k);b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg><span>${b.firstChild.textContent}</span>`}
+const I={hom:'<rect x="5" y="7" width="14" height="14" rx="2.500"/><path d="M8 3h8"/>',crs:'<path d="M3 7l9-4 9 4-9 4zM7 9.500v5c0 1.500 2.500 2.500 5 2.500s5-1 5-2.500v-5M21 7v6"/>',wld:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.500 6 3.500 9s-.500 6-3.500 9c-3-3-3.500-6-3.500-9S9 6 12 3z"/>',trn:'<path d="M13 2L5 13h6l-1 9 8-11h-6z"/>',me:'<circle cx="12" cy="8" r="4.500"/><path d="M3.500 21c.8-4.500 4-6.500 8.500-6.500s7.700 2 8.500 6.500"/>'},J={svd:'<path d="M6 3h12v18l-6-5-6 5z"/>',quizall:'<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.300-1 .8-1 1.700M12 16.800v.1"/>',mylv:'<path d="M5 20v-5M12 20V10M19 20V4"/>'},$=i=>document.getElementById(i),svg=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`,c=$('cog');
+for(const k in I){const b=$(k);b.innerHTML=svg(I[k])+`<span>${b.textContent}</span>`}for(const k in J)$(k).firstChild.innerHTML=svg(J[k]);
+/* pages: Courses, World, Train and Profile open over the feed with the bar still showing. Their own code calls showModal, which here
+   swaps to that page instead, so only one is ever open. __feed() goes back to the feed from any of them */
+const PG={crs:$('cd'),wld:$('wd'),trn:$('td'),me:$('pf')},pages=Object.values(PG),tab=()=>{const o=Object.keys(PG).find(k=>PG[k].open);for(const k in I)k==(o||'hom')?$(k).setAttribute('aria-current','page'):$(k).removeAttribute('aria-current');$('home').inert=!!o};
+for(const d of pages){d.classList.add('pg');d.showModal=()=>{for(const p of pages)if(p!=d&&p.open)p.close();if(!d.open)d.show();tab()};d.addEventListener('close',tab)}
+window.__feed=()=>{for(const p of pages)if(p.open)p.close();tab()};$('hom').onclick=window.__feed;$('px').onclick=()=>$('pf').close();tab();
+addEventListener('keydown',e=>{const d=pages.find(p=>p.open);if(e.key=='Escape'&&d&&!document.querySelector('dialog:modal')){e.preventDefault();d.querySelector(':scope>div>button:last-child').click()}});
 /* settings */
 const D=document.createElement('dialog');D.id='set';D.setAttribute('aria-label','Settings');D.innerHTML='<div><h2>Settings</h2><button>Close</button></div><section></section>';B.append(D);
 D.querySelector('button').onclick=()=>D.close();

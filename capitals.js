@@ -37,7 +37,7 @@ const go=()=>{if(!raf)raf=requestAnimationFrame(paint)},fly=(k,z)=>{const c=LAND
 /* ---------- home ---------- */
 let Q0=null;const B=$('wb');
 const info=k=>{const c=LAND[k],e=$('wi');if(e)e.innerHTML=`${flag(k,40)}<span><b>${c.name}</b><br>${c.cap}${box(k)?`<br><small>${LAB[box(k)]}${box(k)<6?' in a row':''}${S.log[k].y+S.log[k].n?` · ${S.log[k].y} right, ${S.log[k].n} wrong`:''}</small>`:''}</span><button data-open="${k}">Open packet</button>`};
-function home(){Q0=null;sync();V.paint='box';V.star=V.k?1:0;$('wt').textContent='World';const L=mine(),n=L.filter(c=>box(c.k)==6).length,d=L.filter(c=>due(c.k)).length,met=L.filter(c=>box(c.k)).length,more=met<L.length;
+function home(){Q0=null;D.classList.remove('in');sync();V.paint='box';V.star=V.k?1:0;$('wt').textContent='World';const L=mine(),n=L.filter(c=>box(c.k)==6).length,d=L.filter(c=>due(c.k)).length,met=L.filter(c=>box(c.k)).length,more=met<L.length;
  B.innerHTML=`<div class="gl" id="gl"></div><div id="wi" class="wi"><span>${met?'Tap a country, or spin the globe.':'Learn every capital. The globe turns green as they stick.'}</span></div><div class="chips">${REG.map(r=>{const A=r=='All'?WORLD:WORLD.filter(c=>c.reg==r);return`<button data-r="${r}" aria-pressed="${r==S.reg}">${r} ${A.filter(c=>box(c.k)==6).length}/${A.length}</button>`}).join('')}</div>
  <p class="pg two"><i style="width:${n/L.length*100}%"></i><i style="width:${(met-n)/L.length*100}%"></i></p><p><b>${n} mastered</b> · ${met-n} learning · ${L.length-met} new${d?` · <b>${d} ready to review</b>`:''}</p>
  <p class="src">Get one right 5 times in a row, with other questions in between, and it’s mastered. Miss it and the count starts again.</p>
@@ -56,7 +56,7 @@ function drill(L){if(!L.length)return home();const N=L.filter(c=>!box(c.k)),R=L.
  /* new ones are shown first, asked a couple of cards later, then asked the other way round. Past ones go in between */
  N.forEach((c,i)=>out.push([i*2,{c,t:'meet'}],[i*2+3.5,{c,t:'ask'}],[i*2+9.5,{c,t:'back'}]));R.forEach((c,i)=>out.push([N.length?2.7+i*2.5:i,{c,t:'ask',old:N.length}]));out.sort((a,b)=>a[0]-b[0]);Q0.q=out.map(a=>a[1]);Q0.tot=Q0.q.length;V.paint='one';step()}
 const top=(t)=>`<p class="bar"><i style="width:${(1-Q0.q.length/Math.max(Q0.tot,Q0.q.length))*100}%"></i></p><div class="gl sm" id="gl"></div>`;
-function step(){const a=Q0.q[0];if(!a)return end();const c=a.c,b=run(c.k),pre=a.old?'From before. ':'';$('wt').textContent='Capitals';D.scrollTop=0;
+function step(){const a=Q0.q[0];if(!a)return end();const c=a.c,b=run(c.k),pre=a.old?'From before. ':'';$('wt').textContent='Capitals';D.classList.add('in');D.scrollTop=0;
  if(a.t=='meet'){V.star=1;B.innerHTML=top()+`<div class="qh">${flag(c.k,64)}<h3>${c.cap}</h3></div><p class="cap">is the capital of <b>${the(c.name)}</b></p><p>${c.trick}</p><button class="big" id="nx">Got it</button>`;$('gl').append(cv);fly(c.k);$('nx').onclick=()=>{Q0.q.shift();if(!S.box[c.k]){add(c.k);keep()}step()};return}
  const back=a.t=='back'||b%2==1&&c.cap!=c.name&&S.mode=='pick';V.star=back?0:1;
  if(S.mode=='say'){V.star=0;B.innerHTML=top()+`<div class="qh">${flag(c.k,64)}<h3>${c.name}</h3></div><p class="cap">${pre}Say the capital out loud.</p>${pips(c.k)}<button class="big" id="nx">Show me</button>`;$('gl').append(cv);fly(c.k);$('nx').onclick=()=>{V.star=1;go();$('nx').outerHTML=`<h3>${c.cap}</h3><p>${c.trick}</p><div class="yn"><button class="big" id="y">I knew it</button><button class="big two" id="n">Not yet</button></div>`;$('y').onclick=()=>{mark(1);next()};$('n').onclick=()=>{mark(0);next()}};return}
@@ -67,10 +67,10 @@ function step(){const a=Q0.q[0];if(!a)return end();const c=a.c,b=run(c.k),pre=a.
 /* saved the moment you answer, so closing early loses nothing */
 function mark(r){const a=Q0.q.shift(),k=a.c.k,was=run(k),t=hit(k,r);if(r){if(was<TOP&&run(k)==TOP)Q0.won.push(a.c);Q0.first[k]??='y'}else{Q0.won=Q0.won.filter(c=>c!=a.c);Q0.first[k]??='n';Q0.q.splice(Math.min(GAP,Q0.q.length),0,{c:a.c,t:'ask'});Q0.tot++}return t}
 const next=()=>step();
-function end(){const F=Object.entries(Q0.first),ok=F.filter(([,v])=>v=='y').length,bad=F.filter(([,v])=>v=='n').map(([k])=>LAND[k]);const nx=Math.min(...Object.values(S.box).map(b=>b[1])),h=(nx-Date.now())/36e5;V.paint='box';V.k=null;$('wt').textContent='World';
+function end(){const F=Object.entries(Q0.first),ok=F.filter(([,v])=>v=='y').length,bad=F.filter(([,v])=>v=='n').map(([k])=>LAND[k]);const nx=Math.min(...Object.values(S.box).map(b=>b[1])),h=(nx-Date.now())/36e5;V.paint='box';V.k=null;$('wt').textContent='World';D.classList.remove('in');
  B.innerHTML=`<div class="gl" id="gl"></div><h3>${ok} of ${F.length} first time</h3>${Q0.won.length?`<p><b>Newly mastered:</b> ${Q0.won.map(c=>`${c.cap} (${c.name})`).join(', ')}.</p>`:''}<p>${bad.length?`These will come back soon: ${bad.map(c=>`${c.cap} (${c.name})`).join(', ')}.`:'Clean run. They’ll come back just before you’d forget them.'} ${h>0?`Next review in about ${h<1?Math.max(1,Math.round(h*60))+' minutes':h<36?Math.round(h)+' hours':Math.round(h/24)+' days'}.`:''}</p><button class="big" id="more">${fresh(mine()).length?'Learn more':'Quiz me again'}</button><button class="big two" id="hm">Back to the globe</button>`;$('gl').append(cv);to={lon:V.lon,lat:V.lat*.6,z:1};go();$('more').onclick=()=>{fresh(mine()).length?learn5(mine()):drill(past(10,[],mine()))};$('hm').onclick=home;Q0=null;badge()}
 const badge=()=>{const n=WORLD.filter(c=>due(c.k)).length,b=$('wld');let e=b.querySelector('em');if(!n)return e?.remove();if(!e){e=document.createElement('em');b.append(e)}e.textContent=n>99?'99':n};
 $('wld').onclick=()=>{home();D.showModal();D.scrollTop=0;go()};$('wx').onclick=()=>{if(Q0){home();return}D.close()};D.addEventListener('cancel',e=>{if(Q0){e.preventDefault();home()}});addEventListener('resize',()=>D.open&&go());sync();badge();
-window.__caps={hit,pips,past:asQuiz,tick(){S.n++;keep()}};
+window.__caps={hit,pips,past:asQuiz,mastered:()=>WORLD.filter(c=>run(c.k)>=TOP).length,tick(){S.n++;keep()}};
 window.__w={S,drill,past,hit,home,fresh,paint,get Q(){return Q0}};
 }

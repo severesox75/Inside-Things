@@ -24,7 +24,7 @@ const know=t=>{let a=[0,1,1.8,2.7][mind.set[t]||1];for(const m of items){if(!m.t
 const before={};courses.forEach(c=>c.ids.forEach((id,i)=>i&&(before[id]??=[]).push(c.ids[i-1])));
 let vis=[],active=0;
 const N=s=>s.m.cs.length+1,go=(s,n)=>s.cards.scrollTo({left:max(0,min(N(s)-1,n))*s.cards.clientWidth,behavior:calm?'auto':'smooth'});
-function upd(s){if(!s.el)return;const n=N(s);s.sel=!s.m.draw&&s.card>0&&s.card<n-2?s.card-1:-1;s.pv.disabled=!s.card;s.nx.textContent=s.card==n-1?'Next topic':'Next';const b=score.best[s.m.id];s.kn.textContent=mind.known[s.m.id]?'Marked known':'I know this';s.kn.hidden=!mind.known[s.m.id]&&fin(s.m);s.less.textContent=mind.less[s.m.id]?'Got it, fewer of these':'Less like this';s.ct.textContent=`${s.card+1} of ${n} · Quiz`+(b!=null?` ${b}/3`:'');
+function upd(s){if(!s.el)return;if(s==vis[active]){$('all').style.setProperty('--f',s.m.f);$('all').style.setProperty('--i',s.m.i)}const n=N(s);s.sel=!s.m.draw&&s.card>0&&s.card<n-2?s.card-1:-1;s.pv.disabled=!s.card;s.nx.textContent=s.card==n-1?'Next topic':'Next';const b=score.best[s.m.id];s.kn.textContent=mind.known[s.m.id]?'Marked known':'I know this';s.kn.hidden=!mind.known[s.m.id]&&fin(s.m);s.less.textContent=mind.less[s.m.id]?'Got it, fewer of these':'Less like this';s.ct.textContent=`${s.card+1} of ${n} · Quiz`+(b!=null?` ${b}/3`:'');
  for(const b of s.el.querySelectorAll('.mk'))b.setAttribute('aria-pressed',!!marks[b.dataset.k][s.m.id]);
  clearTimeout(s.dw);const k=s.m.cs[s.card]?.key;if(k&&!seen.has(k))s.dw=setTimeout(()=>{if(vis[active]==s&&!window.__shut?.()){seen.add(k);put('inside-things-seen',[...seen]);if(fin(s.m)&&!mind.at[s.m.id]){mind.at[s.m.id]=Date.now();keep()}}},900)}
 const val=s=>{if(s.m.draw){const f=s.m.ctl[4];s.out.textContent=f?f(+s.sl.value):(x=>x>=10||x%1<.005?Math.round(x):x.toFixed(1))(+s.sl.value)}};
@@ -67,13 +67,13 @@ function refill(){if(mode!='smart')return;while(vis.length>active+2)hide(vis.pop
 function bar(){const n=course&&course.ids.length;$('flt').hidden=mode=='smart';$('flt').firstChild.textContent=mode=='course'?`${course.name} · ${active+1} of ${n}`:mode=='smart'?'':mode;$('flt').lastChild.textContent=mode=='course'?'Leave':'Clear'}
 function clear(){vis.forEach(hide);vis=[];active=0}
 function smart(first){clear();mode='smart';course=null;if(first)bring(first);fill();feed.scrollTop=0;bar();since=Date.now();upd(vis[0])}
-function setFeed(list,label,at=0,c=null){clear();mode=c?'course':label;course=c;list.forEach(s=>bring(s));active=at;bar();show(at);since=Date.now();upd(vis[at])}
+function setFeed(list,label,at=0,c=null){window.__feed?.();clear();mode=c?'course':label;course=c;list.forEach(s=>bring(s));active=at;bar();show(at);since=Date.now();upd(vis[at])}
 function after(s){const i=vis.indexOf(s);if(i<vis.length-1)return show(i+1,'smooth');if(course){const c=course;smart();start(c.name+': final quiz',shuf(c.ids.flatMap(id=>byId(id).m.quiz.map((q,i)=>({m:byId(id).m,q,k:id+':'+i})))).slice(0,10))}else smart()}
 /* leaving a topic: a quick flick past counts against it, reading or playing counts for it */
 function left(s){const sec=(Date.now()-since)/1000,t=s.m.tags[0],use=s.card||s.used;since=Date.now();s.used=0;let e=0;if(sec<3.5&&!use){e=-1;mind.skip[s.m.id]=min(3,(mind.skip[s.m.id]??0)+1)}else if(use&&sec>8){e=1;delete mind.skip[s.m.id]}if(e&&mode=='smart'){mind.like[t]=(mind.like[t]??0)*.88+e*.12;keep()}}
 $('flt').lastChild.onclick=()=>smart(vis[active]);
 feed.addEventListener('scroll',()=>{const i=min(vis.length-1,Math.round(feed.scrollTop/feed.clientHeight));if(i!=active&&vis[i]){left(vis[active]);active=i;upd(vis[i]);if(mode=='smart')refill();else bar();try{history.replaceState(null,'','#'+vis[i].m.id)}catch{}}},{passive:true});
-const open=s=>{const i=vis.indexOf(s);if(i>=0)return show(i);if(mode!='smart')return smart(s);while(vis.length>active+1)hide(vis.pop());bring(s);fill();show(active+1)};
+const open=s=>{window.__feed?.();const i=vis.indexOf(s);if(i>=0)return show(i);if(mode!='smart')return smart(s);while(vis.length>active+1)hide(vis.pop());bring(s);fill();show(active+1)};
 const route=()=>{const s=secs.find(s=>'#'+s.m.id==location.hash);if(s&&s!=vis[active])open(s)};addEventListener('hashchange',route);
 addEventListener('resize',()=>{secs.forEach(s=>s.card&&s.cards.scrollTo({left:s.card*s.cards.clientWidth,behavior:'instant'}));show(active)});
 $('rand').onclick=()=>{const p=secs.filter(s=>!done(s.m)&&!vis.includes(s)),q=p.length?p:secs;$('dlg').close();open(q[floor(Math.random()*q.length)])};
@@ -94,9 +94,17 @@ let sawt=0;const toast=(s,t)=>{let d=document.querySelector('.toast');if(!d){d=d
 let tabS='save';const marked=k=>Object.keys(marks[k]).sort((a,b)=>marks[k][b]-marks[k][a]).map(byId).filter(Boolean);
 function saved(){for(const b of $('stabs').children){const k=b.dataset.t;b.setAttribute('aria-pressed',k==tabS);b.textContent=(k=='save'?'Saved':'? Look into')+' · '+marked(k).length}
  const L=marked(tabS),q=tabS=='ask';$('sl').innerHTML=`<p class="note">${L.length?(q?'Topics you weren\'t sure about or want to know more on.':'Topics to come back to or show someone.'):q?'Nothing here yet. Tap the ? on a topic you\'re not sure about or want to look into.':'Nothing here yet. Tap the bookmark on a topic to keep it here.'}</p>${L.length>1?`<button class="big" data-all="1">Scroll just these ${L.length}</button>`:''}<ul>${L.map(({m})=>`<li style="--f:${m.f};--i:${m.i}"><button data-id="${m.id}"><b>${m.name}</b><em>${m.hook}</em><small>${name(m.tags[0])} · ${lvn(m)}</small></button><button class="rm" data-rm="${m.id}" aria-label="Remove ${m.name}">Remove</button></li>`).join('')}</ul>`}
-$('svd').onclick=()=>{saved();$('sd').showModal();$('sd').scrollTop=0};$('sx').onclick=()=>$('sd').close();
+$('svd').onclick=()=>{saved();$('sd').showModal();$('sd').scrollTop=0};
 $('stabs').onclick=e=>{const b=e.target.closest('button');if(b){tabS=b.dataset.t;saved();$('sd').scrollTop=0}};
 $('sl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.rm){mark(d.rm,tabS);upd(byId(d.rm));const y=$('sd').scrollTop;saved();$('sd').scrollTop=y;return}$('sd').close();if(d.all)setFeed(marked(tabS),tabS=='ask'?'? Look into':'Saved');else open(byId(d.id))};
+
+/* ---------- Profile ---------- */
+function profile(){const n=L=>L.filter(Boolean).length,sv=marked('save').length,as=marked('ask').length,T=window.__train?.stats()||[],box=(l,v,of)=>`<div><dt>${l}</dt><dd>${v}${of?` <small>of ${of.toLocaleString('en-AU')}</small>`:''}</dd></div>`;
+ $('svd').querySelector('em').textContent=sv||as?`${sv} saved, ${as} marked ? to look into.`:'Topics you bookmark or mark ? go here.';
+ $('stats').innerHTML=`<h3>Your stats</h3><dl>${box('Topics done',n(items.map(fin)),items.length)}${box('Perfect quizzes',n(Object.values(score.best).map(v=>v==3)))}${box('Courses finished',n(courses.map(c=>got(c)==c.ids.length)),courses.length)}${box('Capitals mastered',window.__caps?.mastered()??0,WORLD.length)}</dl>${T.length?`<h3>Training</h3>${T.map(t=>`<button class="ln" data-id="${t.id}"><b>${t.name}</b><span>${t.best?`${t.label}: ${t.best}`:'Not tried yet'}</span></button>`).join('')}<button class="ln" data-id=""><b>Manage scores</b></button>`:''}`;
+ $('stats').onclick=e=>{const b=e.target.closest('button');if(b)b.dataset.id?window.__train.open(b.dataset.id):window.__train.scores()}}
+$('me').onclick=()=>{profile();$('pf').showModal();$('pf').scrollTop=0};$('mylv').onclick=()=>{learn('l');$('cd').showModal();$('cd').scrollTop=0};
+$('qz').addEventListener('close',()=>$('pf').open&&profile());
 
 /* ---------- Browse ---------- */
 const pick={s:'',l:0,t:'',q:''},extra=[...new Set(items.flatMap(m=>m.tags))].filter(t=>!SUB.some(s=>s[0]==t)).sort();
@@ -137,7 +145,7 @@ function ask(){const b=$('qb');if(Z.i>=Z.qs.length)return end();const{m,q,extra}
   $('why').textContent=(right?'Yes. ':'Not quite. ')+q[4];let t='';if(cap&&window.__caps)t=window.__caps.hit(cap,right,!extra&&!!Z.topic);else window.__caps?.tick();if(t){const r=document.createElement('p');r.className='run';r.innerHTML=window.__caps.pips(cap)+`<span>${t}</span>`;b.append(r)}const n=document.createElement('button');n.className='big';n.textContent=Z.i+1<Z.qs.length?'Next question':'See score';n.onclick=()=>{Z.i++;ask()};b.append(n);n.focus({preventScroll:true});n.scrollIntoView({block:'nearest'})})}
 function end(){const xn=Z.topic?Z.qs.filter(q=>q.extra).length:0,n=Z.qs.length-xn;if(Z.topic){const id=Z.topic.id;score.best[id]=max(score.best[id]??0,Z.ok);if(fin(Z.topic))mind.at[id]=Date.now();keep();save();upd(secs.find(s=>s.m==Z.topic));refill()}
  const bad=[...new Set(Z.bad)];$('qb').innerHTML=`<h3>${Z.ok} out of ${n}</h3><p>${Z.ok==n?'Perfect. That one has stuck.':bad.length&&!Z.topic?'Worth another look:':'The ones you missed will come back in the mixed quiz.'}</p>${xn?`<p>Capitals from before: ${Z.xok} of ${xn} right.</p>`:''}${!Z.topic&&bad.length?`<ul>${bad.map(m=>`<li><button data-id="${m.id}">${m.name}</button></li>`).join('')}</ul>`:''}<button class="big" id="again">${Z.topic?'Try again':'Another ten'}</button><button class="big" id="qdone">Back to scrolling</button>`;
- $('qb').querySelectorAll('li button').forEach(b=>b.onclick=()=>{$('qz').close();open(secs.find(s=>s.m.id==b.dataset.id))});$('again').onclick=()=>Z.topic?quizTopic(Z.topic):$('quizall').click();$('qdone').onclick=()=>$('qz').close()}
+ $('qb').querySelectorAll('li button').forEach(b=>b.onclick=()=>{$('qz').close();open(secs.find(s=>s.m.id==b.dataset.id))});$('again').onclick=()=>Z.topic?quizTopic(Z.topic):$('quizall').click();$('qdone').onclick=()=>{$('qz').close();window.__feed?.()}}
 $('qx').onclick=()=>$('qz').close();
 addEventListener('keydown',e=>{if(e.target.matches('input,button,summary')||document.querySelector('dialog[open]'))return;const s=vis[active],k=e.key;if(k=='ArrowRight')go(s,s.card+1);else if(k=='ArrowLeft')go(s,s.card-1);else if(k=='ArrowDown'&&active<vis.length-1)show(active+1,'smooth');else if(k=='ArrowUp'&&active)show(active-1,'smooth');else return;e.preventDefault()});
 

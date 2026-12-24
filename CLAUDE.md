@@ -38,12 +38,12 @@ Update this section when it changes.
 | `courses.js` | Older courses. Newer ones are declared at the top of a topic file |
 | `geo.js` | Borders and every country's facts. One huge line, so use exact find and replace |
 | `world.js` | Country pages, the globe and country quizzes |
-| `capitals.js` | The World button: globe and capitals trainer |
+| `capitals.js` | The World page: globe and capitals trainer |
 | `train.js` | The Train button: a menu of self-improvement tools (`TOOLS`): reaction time, number and pattern memory, mental maths, speed reading |
 | `search.js` | `KEYS` (search words for each topic), then the search engine, synonyms and typo handling |
-| `app.js` | The feed, cards, quizzes, courses, search screen, 3D engine and drawing loop |
+| `app.js` | The feed, cards, quizzes, courses, Profile page, search screen, 3D engine and drawing loop |
 | `index.html` | Page layout, dialogs, most of the CSS, and the order scripts load in |
-| `shell.js`, `app.css` | Phone layer: bottom bar, settings, install message, folded-away text |
+| `shell.js`, `app.css` | Phone layer: bottom bar, switching between pages, settings, install message, folded-away text |
 | `sw.js` | Offline copy. `context/check.js` updates it. Don't edit it by hand |
 | `three.min.js`, `*.woff2`, `flags.webp`, `icon-*.png` | Library, fonts, pictures. Leave alone |
 
@@ -54,7 +54,8 @@ Update this section when it changes.
 - A topic's HTML is only built when the feed needs it, and far-off canvases are freed. Keep it that way: 1,000 at once would kill a phone.
 - The feed (`choose` in `app.js`) scores every topic on level, what you've just finished, what you skip or like, review timing and variety. The same subject never comes twice in a row.
 - "Done" means 60% of cards read, 2 of 3 quiz questions right, or "I know this".
-- Save and ? buttons on each topic are stored in `inside-things-marks` as `{save:{id:time},ask:{id:time}}`. The Saved button in the bar lists both. The owner may later connect an API to ask follow-up questions about the ? ones.
+- Bottom bar: Feed, Courses, World, Train, Profile. Every one keeps the bar and the search button, which the owner asked for (only a running quiz or Train test covers them). The last four are dialogs that `shell.js` turns into pages over the feed, one at a time, with the bar still showing (`PG`). `__feed()` closes them. Anything that opens a topic must go through `open` or `setFeed`, which call it. Saved and Settings are pages inside Profile. Search is the magnifier at the top right: `#all` on the feed, coloured to match the topic, and a copy (`.sr`) on each page. Saved, Quiz, My level, stats, training scores and Settings are in Profile.
+- Save and ? buttons on each topic are stored in `inside-things-marks` as `{save:{id:time},ask:{id:time}}`. Saved, in Profile, lists both. The owner may later connect an API to ask follow-up questions about the ? ones.
 - Capitals: 5 right in a row means mastered. A right answer only counts if 3 other questions came in between (or it's due), and never in that country's own quiz, where it was just read. A miss goes back to 0. The record is `log` in `inside-things-caps`: right in a row, times right and wrong.
 - Finishing a country in the feed counts its capital as learnt. Learnt ones are slipped into "Learn 5 new ones" (6), country quizzes (2) and the mixed quiz (2 of its 10). `capitals.js` picks them through `window.__caps`.
 - Train: records are in `inside-things-train`, one list per tool, and the shapes are at the top of `train.js`. Only finished sessions are saved. Reaction taps before the light, under 100 ms or over 2 seconds are redone. Speed reading uses level 1 and 2 topics whose answers are in their own text, and only counts with 3 of 4 right. New tools are an entry in `TOOLS`, which gives them scores, a chart and history.

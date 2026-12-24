@@ -17,7 +17,7 @@ function hit(k,right,own){S.n++;const first=!T.box[k];if(first)add(k);const o=T.
  else{o.n++;o.r=0;delete o.m;put(k);t=was?`Back to 0 of ${TOP}.`:''}
  keep();return t}
 const pips=k=>`<span class="pips" role="img" aria-label="${Math.min(TOP,run(k))} of ${TOP} in a row">${Array.from({length:TOP},(_,i)=>`<i class="${i<run(k)?'on':''}"></i>`).join('')}</span>`;
-/* a country you've finished in the feed counts as a capital learnt. Its flag is only small there, so that doesn't count */
+/* a country you've finished in the feed counts as a capital learnt. Its flag counts once you've seen the flag card or answered its question */
 const sync=()=>{if(isF())return;let c=0;for(const id of window.__fin?.()||[]){const k=id.slice(5).toUpperCase();if(LAND[k]&&!S.box[k]){add(k);c=1}}if(c)keep()};
 /* ones learnt before: due ones first, then the ones still being learnt, longest ago first. Mastered ones get a turn now and then */
 function past(n,not=[],L=WORLD){sync();const A=shuf(L.filter(c=>box(c.k)&&!not.includes(c.k))).sort((a,b)=>T.log[a.k].at-T.log[b.k].at),M=A.filter(c=>!due(c.k)&&run(c.k)>=TOP),P=[...A.filter(c=>due(c.k)),...A.filter(c=>!due(c.k)&&run(c.k)<TOP)];
@@ -87,6 +87,8 @@ const next=()=>step();
 function end(){const F=Object.entries(Q0.first),ok=F.filter(([,v])=>v=='y').length,bad=F.filter(([,v])=>v=='n').map(([k])=>LAND[k]);const nx=Math.min(...Object.values(T.box).map(b=>b[1])),h=(nx-Date.now())/36e5;V.paint='box';V.k=null;$('wt').textContent='World';D.classList.remove('in');
  B.innerHTML=`<div class="gl" id="gl"></div><h3>${ok} of ${F.length} first time</h3>${Q0.won.length?`<p><b>Newly mastered:</b> ${Q0.won.map(c=>`${isF()?c.name:`${c.cap} (${c.name})`}`).join(', ')}.</p>`:''}<p>${bad.length?`These will come back soon: ${bad.map(c=>`${isF()?c.name:`${c.cap} (${c.name})`}`).join(', ')}.`:'Clean run. They’ll come back just before you’d forget them.'} ${h>0?`Next review in about ${h<1?Math.max(1,Math.round(h*60))+' minutes':h<36?Math.round(h)+' hours':Math.round(h/24)+' days'}.`:''}</p><button class="big" id="wmore">${fresh(mine()).length?'Learn more':'Quiz me again'}</button><button class="big two" id="hm">Back to the globe</button>`;$('gl').append(cv);to={lon:V.lon,lat:V.lat*.6,z:1};go();$('wmore').onclick=()=>{fresh(mine()).length?learn5(mine()):drill(past(10,[],mine()))};$('hm').onclick=home;Q0=null}
 $('wld').onclick=()=>{home();D.showModal();D.scrollTop=0;go()};$('wx').onclick=()=>{if(Q0){home();return}D.close()};D.addEventListener('cancel',e=>{if(Q0){e.preventDefault();home()}});addEventListener('resize',()=>D.open&&go());sync();
-window.__caps={hit:(k,right,own,deck)=>using(deck,()=>hit(k,right,own)),pips:(k,deck)=>using(deck,()=>pips(k)),past:asQuiz,mastered:deck=>using(deck,()=>WORLD.filter(c=>run(c.k)>=TOP).length),show(deck){S.deck=deck;keep();$('wld').click()},tick(){S.n++;keep()}};
+/* a country's own flag, for its own quiz. The names show once it's answered */
+const ownFlag=k=>{const c=LAND[k],o=d=>flagBig(d.k)+`<span>${d.name}</span>`,P=wrong(c,2);return[`Which is the flag of ${the(c.name)}?`,o(c),o(P[0]),o(P[1]),FLAGT[k].t]};
+window.__caps={ownFlag,meet:(k,deck)=>using(deck,()=>{if(!T.box[k]){add(k);keep()}}),hit:(k,right,own,deck)=>using(deck,()=>hit(k,right,own)),pips:(k,deck)=>using(deck,()=>pips(k)),past:asQuiz,mastered:deck=>using(deck,()=>WORLD.filter(c=>run(c.k)>=TOP).length),show(deck){S.deck=deck;keep();$('wld').click()},tick(){S.n++;keep()}};
 window.__w={S,F,drill,past,hit,home,fresh,paint,get Q(){return Q0}};
 }

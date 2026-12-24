@@ -7,7 +7,7 @@ More detail, read when needed:
 - `context/scenes.md` for ready-made scene types, icons and subject colours
 - `context/history.md` for why things are the way they are, and ideas for next
 
-## Where things stand (23 December 2026)
+## Where things stand (24 December 2026)
 - All features below work and passed testing in phone-sized Chrome.
 - **First job:** https://severesox75.github.io/Inside-Things/ was giving a 404. Pages most likely needs switching on: repo Settings → Pages → Branch: main, folder / (root) → Save. Check whether it loads now.
 - Next, the owner adds that `github.io` link to the iPhone Home Screen from Safari (not the `github.com` one, which asks for a login).
@@ -61,7 +61,7 @@ Update this section when it changes.
 - Save and ? buttons on each topic are stored in `inside-things-marks` as `{save:{id:time},ask:{id:time}}`. Saved, in Profile, lists both. The owner may later connect an API to ask follow-up questions about the ? ones.
 - Capitals: 5 right in a row means mastered. A right answer only counts if 3 other questions came in between (or it's due), and never in that country's own quiz, where it was just read. A miss goes back to 0. The record is `log` in `inside-things-caps`: right in a row, times right and wrong.
 - Finishing a country in the feed counts its capital as learnt. Learnt ones are slipped into "Learn 5 new ones" (6), country quizzes (2) and the mixed quiz (2 of its 10). `capitals.js` picks them through `window.__caps`.
-- Flags use the same trainer and rules as capitals, switched at the top of the World page (`S.deck`). Their record is separate, in `inside-things-flags`. Finishing a country doesn't count its flag as learnt. Once some are learnt, one of the two earlier questions in country and mixed quizzes is a flag.
+- Flags use the same trainer and rules as capitals, switched at the top of the World page (`S.deck`). Their record is separate, in `inside-things-flags`. Each country page has a flag card after its capital, and its quiz asks its flag before the last question (`own`). Seeing the card or answering counts the flag as learnt. Neither changes the saved card keys or the best score, which stays out of 3. Once some are learnt, one of the two earlier questions in country and mixed quizzes is a flag.
 - **A flag question must never depend on telling colours apart.** Flags that share a layout letter in `flags.js` (Ireland and Ivory Coast, Chad and Romania) are never offered against each other, and their colours are written in words under the picture.
 - Train: records are in `inside-things-train`, one list per tool, and the shapes are at the top of `train.js`. Only finished sessions are saved. Reaction taps before the light, under 100 ms or over 2 seconds are redone. Speed reading uses level 1 and 2 topics whose answers are in their own text, and only counts with 3 of 4 right. New tools are an entry in `TOOLS`, which gives them scores, a chart and history.
 - Train sessions can carry tags (`TAGS`, saved as `g`). No tag means regular. Pages open on Everything, and a new score is compared with recent regular ones. Guest scores stay in memory and are never saved. The rest of the app reads Train through `window.__train` (`open`, `scores`, `stats`).
@@ -99,6 +99,6 @@ Update this section when it changes.
 ## Known gaps
 - Most likely iPhone trouble spots: the keyboard covering search results, the notch and home bar, and dragging the globe.
 - Most history, philosophy and science text came from an AI's own knowledge, with only shaky or recent facts looked up. Expect the odd mistake.
-- Flags were checked in December 2026. North Korea's new shape and thicker white lines (2026) and Honduras's return to dark blue (January 2026) are in. The North Korean lines are drawn from news reports, as no full official drawing was found. All flags are drawn 4 by 3, though real ones vary. Afghanistan shows the one the UN flies.
+- Flags were checked in December 2026: every picture and tip against the World Factbook's flag descriptions, and about 50 of the more surprising claims and recent changes against other pages. North Korea's new shape and thicker white lines (2026) and Honduras's return to dark blue (January 2026) are in. The North Korean lines are drawn from news reports, as no full official drawing was found. All flags are drawn 4 by 3, though real ones vary. Afghanistan shows the one the UN flies.
 - Country facts date from December 2026. Capitals that differ from other lists on purpose: Equatorial Guinea is Ciudad de la Paz (changed January 2026), Sri Lanka is Sri Jayawardenepura Kotte, Eswatini is Mbabane.
 - Progress has no backup. Clearing Safari's data loses it.

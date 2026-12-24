@@ -13,7 +13,7 @@ AD|v|Blue, yellow, red, with a coat of arms|Blue and red from France, yellow and
 AO|h|Red over black, with a yellow emblem|Half a cogwheel, a machete and a star. They stand for factory workers, farmers and progress.
 AG|||A sun rising out of a black sky, inside a big V. The V is for victory.
 AR|h|Sky blue, white, sky blue, with a gold sun|The sun has a face. It's the Sun of May, named for the revolution of May 1810.
-AM|h|Red, blue, orange|The bottom band is officially orange, but people often call it apricot, after Armenia's best-known fruit.
+AM|h|Red, blue, orange|The bottom band is orange, sometimes called apricot. By law it stands for creative, hard-working people.
 AU|u|Dark blue with white stars|Six white stars: a big one under the Union Jack, plus the five of the Southern Cross. New Zealand has four, and they're red.
 AT|h|Red, white, red|Legend says a duke's white coat was soaked in blood, except under his belt. Latvia is close, but darker with a thin white band.
 AZ|hc|Sky blue, red, green, with a white crescent and star|Three bands with a crescent and an eight-pointed star in the middle.
@@ -50,16 +50,16 @@ CU|t|Blue and white stripes, with a red triangle and white star|One star in the 
 CY|m|White with a copper-coloured map|The island itself, in copper, over two olive branches. The word copper comes from the name Cyprus.
 CZ|t|White over red, with a blue triangle|Czechoslovakia's old flag. When the country split in 1993, the Czechs kept it.
 DK|n|Red with a white cross|One of the oldest flags still in use. Legend says it fell from the sky during a battle in 1219.
-DJ|t|Light blue over green, with a white triangle and red star|The star has five points, for five Somali homelands, and Djibouti is one of them.
+DJ|t|Light blue over green, with a white triangle and red star|The star is for unity, and for Djibouti being one of five places where Somali people live.
 DM|||A parrot in the middle. It's the sisserou, found only on this island, and one of the few bits of purple on any national flag.
 DO|o|Blue and red quarters, split by a white cross|Quarters of blue and red with a tiny open Bible in the middle.
 CD|g|Sky blue, with a red slash edged in yellow, and a yellow star|One yellow star in the corner over a red slash. Its small neighbour Congo has the slash but no star.
 EC|h|Yellow, blue, red, with a large coat of arms|A condor spreads its wings over the shield. Without it, this is close to Colombia's flag.
 EG|h|Red, white, black, with a gold eagle|The Eagle of Saladin sits in the middle. Yemen is the same with nothing on it, and Iraq has green writing.
-SV|h|Blue, white, blue, with a coat of arms|The small emblem is a triangle with a green wreath around it. Nicaragua is nearly the same, without the wreath.
+SV|h|Blue, white, blue, with a coat of arms|The small emblem is a triangle inside a green wreath and a ring of words. Nicaragua is nearly the same, without the wreath.
 GQ|th|Green, white, red, with a blue triangle|A silk-cotton tree on a small shield, with a blue triangle for the sea that joins the islands to the mainland.
 ER|t|Green over light blue, with a red triangle|The red triangle runs the whole way across, holding a gold olive branch inside a wreath.
-EE|h|Blue, black, white|Three even bands, often read as sky, dark forest and snow.
+EE|h|Blue, black, white|Blue for the sky, black for the soil of the homeland, and white for purity, or for snow and birch bark.
 SZ|h|Blue, yellow, red, yellow, blue, with a shield|A black and white ox-hide shield lying on its side, with two spears and a staff.
 ET|h|Green, yellow, red, with a star on a blue disc|Many African flags borrowed green, yellow and red from Ethiopia, which was hardly colonised. The blue disc is the giveaway.
 FJ|u|Light blue, with a shield|Light blue for the Pacific. The shield has sugar cane, a coconut palm, bananas and a dove.
@@ -94,7 +94,7 @@ JO|t|Black, white, green, with a red triangle and white star|The small star has 
 KZ|||A gold sun with an eagle gliding underneath, on sky blue, with a pattern down the side.
 KE|h|Black, red, green, split by white, with a shield|A Maasai shield and two crossed spears, standing for the defence of freedom.
 KI|||A frigatebird flies over the sun as it rises from the sea. Kiribati is one of the first places to see each new day.
-XK|m|Blue with a gold map and six white stars|A map of the country under six stars, for its main ethnic groups. Blue and gold echo the EU flag.
+XK|m|Blue with a gold map and six white stars|A map of the country under six white stars, one for each of its main ethnic groups.
 KW|tq|Green, white, red, with a black block at the pole|The black part is a triangle with its tip cut off, and no other country flag has that.
 KG|dc|Red with a yellow sun|Inside the sun is the crossed roof of a yurt, seen from below. The rays were straightened in 2023.
 LA|hd|Red, blue, red, with a white disc|The white disc is said to be a full moon over the Mekong River.
@@ -114,7 +114,7 @@ ML|v|Green, yellow, red|Guinea's flag in reverse: Mali starts with green at the 
 MT|b|White, then red, with a cross|The small cross is a real medal, the George Cross, which Britain gave the whole island for bravery in 1942.
 MH|g|Blue, with orange and white rays and a white star|Two rays widen as they climb, for the two chains of islands. The star has 24 points.
 MR|hc|Red, green, red, with a gold crescent and star|A crescent on its back with a star above. The red bands were only added in 2017.
-MU|h|Red, blue, yellow, green|Four equal bands with nothing else. No other country has that.
+MU|h|Red, blue, yellow, green|Four equal bands with nothing else: red for independence, blue for the Indian Ocean, yellow for light, green for farming.
 MX|v|Green, white, red, with an eagle|An eagle on a cactus eating a snake. In the legend, that sight told the Aztecs where to build their city.
 FM|||Four white stars on pale blue, one for each of its four states, set out like the points of a compass.
 MD|v|Blue, yellow, red, with an eagle|Romania's colours with an eagle in the middle. The head on the eagle's shield is an aurochs, a wild ox that's now extinct.
@@ -129,9 +129,9 @@ NR|h|Blue, with a thin yellow line and a white star|A map in disguise: the line 
 NP|||The only national flag that isn't a rectangle. Two stacked triangles, with a moon and a sun.
 NL|h|Red, white, blue|The red began as orange, for William of Orange. Luxembourg is the one with the lighter blue.
 NZ|u|Dark blue with red stars|Four red stars with white edges, for the Southern Cross. Australia has six white ones.
-NI|h|Blue, white, blue, with a coat of arms|The triangle in the middle has a tiny rainbow. It's inside a ring of words, where El Salvador's has a wreath.
+NI|h|Blue, white, blue, with a coat of arms|The triangle in the middle has a tiny rainbow. It sits in a ring of words. El Salvador's has a green wreath as well.
 NE|hd|Orange, white, green, with an orange disc|A plain orange disc, for the sun. India's flag has a blue wheel there.
-NG|v|Green, white, green|A student designed it in 1959. Green for farmland, white for peace.
+NG|v|Green, white, green|Designed by Taiwo Akinkunmi, a student in London at the time. Green for farmland, white for peace and unity.
 KP|h|Blue, red, blue, split by white lines, with a red star|A red star in a white disc. It was made less long, with thicker white lines, in 2026: its first change of shape since 1948.
 MK|||A yellow sun with eight rays that widen until they hit the edges.
 NO|n|Red with a blue cross edged in white|Denmark's flag with a blue cross laid inside the white one. Iceland has the red and blue swapped.
@@ -157,7 +157,7 @@ VC|v|Blue, yellow, green, with three diamonds|Three green diamonds in a V, for V
 WS|j|Red, with a blue box and white stars|The Southern Cross in a blue corner box, on red.
 SM|h|White over light blue, with a coat of arms|Three towers on the shield, for the three real ones on Mount Titano.
 ST|t|Green, yellow, green, with a red triangle|Two black stars, one for each main island.
-SA|||The writing is the Islamic statement of faith, so the flag is never lowered to half mast. The sword is for justice.
+SA|||The writing is the Islamic statement of faith, so the flag is never lowered to half mast. The sword stands for safety and justice.
 SN|vs|Green, yellow, red, with a green star|Mali's flag with one green star in the middle.
 RS|h|Red, blue, white, with a coat of arms|Russia's colours the other way up, with a white eagle and a crown.
 SC|||Five rays fanning out from the bottom corner, like a hand of cards.
@@ -178,7 +178,7 @@ SE|n|Blue with a yellow cross|The Nordic cross in gold on blue, matching the old
 CH|||A plain white cross in the middle of red. In real life it's square, and only Vatican City's is too.
 SY|h|Green, white, black, with three red stars|Three red stars in a row. It replaced the old red-topped flag after the government fell in December 2024.
 TW|j|Red, with a blue box and white sun|A white sun with 12 rays, for the hours. At the Olympics the team has to use a different flag.
-TJ|h|Red, white, green, with a gold crown|A crown under an arc of seven stars. Seven is a lucky number in Persian tradition.
+TJ|h|Red, white, green, with a gold crown|A crown under an arc of seven stars. In Persian tradition, seven stands for perfection and happiness.
 TZ|g|Green and blue, with a black slash edged in yellow|Tanganyika's green and black joined to the blue of Zanzibar. The name of the country was joined up too.
 TH|h|Red, white, blue, white, red|The blue band is double depth. Costa Rica has the same pattern with the red and blue swapped.
 TL|t|Red, with black and yellow triangles and a white star|A black triangle over a yellow one. The white star is tilted.

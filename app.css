@@ -29,6 +29,6 @@ header button svg{display:none}header button{opacity:.72}header [aria-current]{o
  body:not(.shut) .hd{display:block;position:absolute;right:0;top:50px;z-index:1;font-weight:600;color:var(--soft);font-size:15px;padding:0 16px}
  .cards h3{padding-right:64px}
  dialog[open]{display:flex;flex-direction:column}dialog>div{order:9;margin-top:auto;top:auto;bottom:0;padding:4px 4px calc(4px + env(safe-area-inset-bottom)) 16px;flex:none}dialog>div button{font-weight:600;background:#fff;color:#0c0c0e;border-radius:8px;margin-right:8px;padding:0 20px}
- .pg:not(.trial)>div{order:0;margin:0;top:0;bottom:auto;padding:0 4px 0 16px;min-height:48px}.pg:not(.trial)>div button{background:none;color:#fff;margin:0;padding:0 12px}.pg:not(.trial,.in)>div button:last-child{display:none}.pg:not(.trial){padding-top:0!important}
+ .pg:not(.trial)>div{order:0;margin:0;top:0;bottom:auto;padding:0 4px 0 16px;min-height:48px}.pg:not(.trial)>div button{background:none;color:#fff;margin:0;padding:0 12px}.pg:not(.trial)>div .sr{padding:0}.pg:not(.trial,.in,.sub)>div button:last-child{display:none}.pg:not(.trial){padding-top:0!important}
  dialog>section{flex:none}dialog{padding-top:env(safe-area-inset-top);overscroll-behavior:contain}
 }

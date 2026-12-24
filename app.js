@@ -94,7 +94,7 @@ let sawt=0;const toast=(s,t)=>{let d=document.querySelector('.toast');if(!d){d=d
 let tabS='save';const marked=k=>Object.keys(marks[k]).sort((a,b)=>marks[k][b]-marks[k][a]).map(byId).filter(Boolean);
 function saved(){for(const b of $('stabs').children){const k=b.dataset.t;b.setAttribute('aria-pressed',k==tabS);b.textContent=(k=='save'?'Saved':'? Look into')+' · '+marked(k).length}
  const L=marked(tabS),q=tabS=='ask';$('sl').innerHTML=`<p class="note">${L.length?(q?'Topics you weren\'t sure about or want to know more on.':'Topics to come back to or show someone.'):q?'Nothing here yet. Tap the ? on a topic you\'re not sure about or want to look into.':'Nothing here yet. Tap the bookmark on a topic to keep it here.'}</p>${L.length>1?`<button class="big" data-all="1">Scroll just these ${L.length}</button>`:''}<ul>${L.map(({m})=>`<li style="--f:${m.f};--i:${m.i}"><button data-id="${m.id}"><b>${m.name}</b><em>${m.hook}</em><small>${name(m.tags[0])} · ${lvn(m)}</small></button><button class="rm" data-rm="${m.id}" aria-label="Remove ${m.name}">Remove</button></li>`).join('')}</ul>`}
-$('svd').onclick=()=>{saved();$('sd').showModal();$('sd').scrollTop=0};$('sx').onclick=()=>$('sd').close();
+$('svd').onclick=()=>{saved();$('sd').showModal();$('sd').scrollTop=0};
 $('stabs').onclick=e=>{const b=e.target.closest('button');if(b){tabS=b.dataset.t;saved();$('sd').scrollTop=0}};
 $('sl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.rm){mark(d.rm,tabS);upd(byId(d.rm));const y=$('sd').scrollTop;saved();$('sd').scrollTop=y;return}$('sd').close();if(d.all)setFeed(marked(tabS),tabS=='ask'?'? Look into':'Saved');else open(byId(d.id))};
 
@@ -104,7 +104,7 @@ function profile(){const n=L=>L.filter(Boolean).length,sv=marked('save').length,
  $('stats').innerHTML=`<h3>Your stats</h3><dl>${box('Topics done',n(items.map(fin)),items.length)}${box('Perfect quizzes',n(Object.values(score.best).map(v=>v==3)))}${box('Courses finished',n(courses.map(c=>got(c)==c.ids.length)),courses.length)}${box('Capitals mastered',window.__caps?.mastered()??0,WORLD.length)}</dl>${T.length?`<h3>Training</h3>${T.map(t=>`<button class="ln" data-id="${t.id}"><b>${t.name}</b><span>${t.best?`${t.label}: ${t.best}`:'Not tried yet'}</span></button>`).join('')}<button class="ln" data-id=""><b>Manage scores</b></button>`:''}`;
  $('stats').onclick=e=>{const b=e.target.closest('button');if(b)b.dataset.id?window.__train.open(b.dataset.id):window.__train.scores()}}
 $('me').onclick=()=>{profile();$('pf').showModal();$('pf').scrollTop=0};$('mylv').onclick=()=>{learn('l');$('cd').showModal();$('cd').scrollTop=0};
-for(const d of['sd','qz'])$(d).addEventListener('close',()=>$('pf').open&&profile());
+$('qz').addEventListener('close',()=>$('pf').open&&profile());
 
 /* ---------- Browse ---------- */
 const pick={s:'',l:0,t:'',q:''},extra=[...new Set(items.flatMap(m=>m.tags))].filter(t=>!SUB.some(s=>s[0]==t)).sort();

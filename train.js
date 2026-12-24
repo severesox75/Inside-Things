@@ -2,6 +2,7 @@
 /* The Train button: a menu of small self-improvement tools. To add one, push an entry onto TOOLS (see the note there).
    Records live in inside-things-train, one list for each tool, oldest first. t is when the session finished:
    react {t, v:[five times in ms]}   num and pat {t, n: longest right}   sum {t, n: right, x: wrong}   read {t, w: words, ms, ok: right out of 4, ids: topics read}
+   Any of them can also have g, a list of tag ids from TAGS. No g means a regular session. Guest scores are never written here.
    Colour never carries the meaning by itself: right and wrong always come with a tick, a cross or words, and lit and unlit differ a lot in brightness. */
 {
 const $=i=>document.getElementById(i),D=$('td'),B=$('tb'),KEY='inside-things-train',S=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}})(),keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
@@ -27,7 +28,7 @@ const ms=v=>Math.round(v)+' ms',fastest=r=>Math.min(...r.v),wpm=r=>r.w/r.ms*6e4,
 const span=(w)=>[{name:'Longest',f:r=>r.n,fmt:v=>pl(one(v),w),cmp:(d,up)=>`${pl(d,w)} ${up?'longer':'shorter'} than`}];
 const TOOLS=[
 {id:'react',name:'Reaction time',say:'Tap the moment the screen lights up.',icon:'<path d="M13 2L5 13h6l-1 9 8-11h-6z"/>',valid:r=>r.v?.length==5,
- how:'The screen goes dark, then lights up after a random wait. Tap as fast as you can. You get 5 tries, and your times are saved.',note:'Most people land somewhere between 200 and 300 ms. Your phone adds a small delay of its own, so compare with yourself, not with other people.',
+ how:'The screen goes dark, then lights up after a random wait. Tap as fast as you can. You get 5 tries.',note:'Most people land somewhere between 200 and 300 ms. Your phone adds a small delay of its own, so compare with yourself, not with other people.',
  metrics:[{name:'Average of 5',f:r=>mean(r.v),fmt:ms,cmp:(d,up)=>`${Math.round(d)} ms ${up?'faster':'slower'} than`,low:1,dp:0},{name:'Fastest of 5',f:fastest,fmt:ms,low:1}],stats:L=>[['Fastest tap',ms(Math.min(...L.map(fastest)))],['Best average',ms(Math.min(...L.map(r=>mean(r.v))))]],row:r=>r.v.join(', '),under:'average of 5 tries',
  more:r=>`<ol>${r.v.map(v=>`<li${v==fastest(r)?' class="b"':''}>${v}${v==fastest(r)?'<small>fastest</small>':''}</li>`).join('')}</ol>`,go:()=>react()},
 {id:'num',name:'Number memory',say:'Remember a longer and longer number.',icon:'<path d="M9 4L7 20M17 4l-2 16M4 9h16M3 15h16"/>',valid:r=>r.n>=0,
@@ -45,23 +46,48 @@ const TOOLS=[
  metrics:[{name:'Words a minute',f:wpm,fmt:v=>`${Math.round(v)} words a minute`,cmp:(d,up)=>`${pl(Math.round(d),'word')} a minute ${up?'faster':'slower'} than`,dp:0}],stats:L=>[['Fastest',Math.round(best(wpm,L))+' a min'],['Last 5 average',Math.round(usual(wpm,L))]],row:r=>`${r.w} words in ${Math.round(r.ms/1000)} s, ${r.ok} of 4 right`,under:'',
  more:r=>`<p>${r.w} words in ${Math.round(r.ms/1000)} seconds, with ${r.ok} of 4 questions right.</p>`,go:()=>read()}];
 for(const t of TOOLS)t.log=S[t.id]=(Array.isArray(S[t.id])?S[t.id]:[]).filter(r=>r&&r.t&&t.valid(r));
-const tool=id=>TOOLS.find(t=>t.id==id),finish=(id,rec,x)=>{const T=tool(id);rec.t=Date.now();T.log.push(rec);keep();home(T,rec,x)};
-function menu(){page('Train',`<p class="soft">Small tools for getting better at things, a little at a time.</p><div class="ts">${TOOLS.map(t=>`<button data-id="${t.id}"><i><svg viewBox="0 0 24 24" aria-hidden="true">${t.icon}</svg></i><span><b>${t.name}</b>${t.say}<small>${t.log.length?t.stats(t.log)[0].join(': '):'Not tried yet'}</small></span></button>`).join('')}</div>`);
+const tool=id=>TOOLS.find(t=>t.id==id),finish=(id,rec,x)=>{const T=tool(id);rec.t=used=Date.now();if(guest)guest[id].push(rec);else{if(tags.length)rec.g=[...tags];T.log.push(rec);keep()}home(T,rec,x)};
+
+/* ---------- tags and guest mode ----------
+   tags is what the next session gets. guest holds a visitor's scores, in memory only, or null when the owner is playing.
+   Both go back to normal after four quiet hours, so last night's tag or guest doesn't carry on by accident */
+const TAGS=[['sleep','Low sleep'],['drink','Alcohol'],['caf','Caffeine'],['ill','Unwell'],['gym','After exercise'],['stress','Stressed']],tagName=g=>TAGS.find(t=>t[0]==g)?.[1]||g,tagText=r=>r.g?.length?r.g.map(tagName).join(', '):'Regular';
+let tags=[],guest=null,view='all',used=Date.now();const logOf=T=>guest?guest[T.id]:T.log,setGuest=v=>{guest=v?Object.fromEntries(TOOLS.map(t=>[t.id,[]])):null;view='all'},fresh=()=>{if(Date.now()-used>4*36e5){tags=[];setGuest(false)}used=Date.now()};
+const has=(r,v)=>v=='all'||(v=='reg'?!r.g?.length:!!r.g?.includes(v)),chips=(L,on,k)=>`<div class="tg">${L.map(([v,n])=>`<button data-${k}="${v}" aria-pressed="${on(v)}">${n}</button>`).join('')}</div>`;
+const tagChips=G=>chips([['reg','Regular'],...TAGS],v=>v=='reg'?!G.length:G.includes(v),'tag'),flip=(G,v)=>v=='reg'?[]:G.includes(v)?G.filter(x=>x!=v):TAGS.map(t=>t[0]).filter(x=>x==v||G.includes(x)),setTags=(r,G)=>{if(G.length)r.g=G;else delete r.g;keep()};
+const banner=()=>guest?'<div class="gu"><p><b>Guest mode.</b> Scores here aren’t saved.</p><button data-off>Turn off</button></div>':'',unguest=f=>{const b=B.querySelector('[data-off]');if(b)b.onclick=()=>{setGuest(false);f()}};
+function menu(){page('Train',`<div class="md"><button data-who="me" aria-pressed="${!guest}">Me</button><button data-who="g" aria-pressed="${!!guest}">Guest</button></div><p class="soft">${guest?'Guest mode. Have a go, nothing gets saved. Guest scores disappear when you switch back.':'Small tools for getting better at things, a little at a time.'}</p><div class="ts">${TOOLS.map(t=>`<button data-id="${t.id}"><i><svg viewBox="0 0 24 24" aria-hidden="true">${t.icon}</svg></i><span><b>${t.name}</b>${t.say}<small>${logOf(t).length?t.stats(logOf(t))[0].join(': '):'Not tried yet'}</small></span></button>`).join('')}</div>${guest?'':'<button class="bk" id="tsc">Manage scores</button>'}`);B.querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>{const g=b.dataset.who=='g';if(g!=!!guest){setGuest(g);menu()}});if(!guest)$('tsc').onclick=()=>scores();
  B.querySelectorAll('.ts button').forEach(b=>b.onclick=()=>home(tool(b.dataset.id)))}
 
 /* ---------- a tool's own page: start, scores and progress. now is the session just finished, if there is one ---------- */
-function home(T,now,x){const L=T.log,M=T.metrics[0],val=M.f,rd=v=>M.dp===0?Math.round(v):one(v),better=(a,b)=>M.low?a<b:a>b;let m=M;
- const old=now?L.slice(0,-1):L,d=now&&old.length?rd(usual(val,old))-rd(val(now)):0,k=rd(Math.abs(d)),up=M.low?d>0:d<0;
- const says=!now?'':!old.length?'That’s your first one saved. Do a few more and you’ll see a trend.':old.every(r=>better(val(now),val(r)))?'Your best yet.':!k?'Right on your recent average.':M.cmp(k,up).replace(/^./,c=>c.toUpperCase())+' your recent average.';
- const e=Math.min(5,Math.floor(L.length/2)),g=e>=3?mean(L.slice(0,e).map(val))-mean(L.slice(-e).map(val)):null,gk=g==null?0:rd(Math.abs(g));
- page(T.name,`<button class="bk">All tools</button>${now?`<div class="now"><h3>${M.fmt(val(now))}</h3><p>${T.under?`${T.under.replace(/^./,c=>c.toUpperCase())}. `:''}${says}</p>${T.more?.(now,x)||''}</div>`:`<p>${T.how}</p>`}
+function home(T,now,x){let m=T.metrics[0];const A=logOf(T),M=m,val=M.f,rd=v=>M.dp===0?Math.round(v):one(v),better=(a,b)=>M.low?a<b:a>b,again=()=>{const y=D.scrollTop;home(T,now,x);D.scrollTop=y},vs=(a,b)=>{const d=rd(a)-rd(b),k=rd(Math.abs(d));return k?M.cmp(k,better(a,b)):''},cap=s=>s.replace(/^./,c=>c.toUpperCase());
+ const used=TAGS.filter(t=>A.some(r=>has(r,t[0])));if(!A.some(r=>has(r,view))||now&&!has(now,view))view='all';const L=A.filter(r=>has(r,view));
+ /* a new score is held up against recent regular ones, so an off day shows and doesn't drag the yardstick down */
+ const old=A.filter(r=>r!=now),reg=old.filter(r=>has(r,'reg')),base=reg.length?reg:old,yard=used.length&&reg.length?'recent regular average':'recent average';
+ const says=!now?'':!old.length?`That’s ${guest?'your first go':'your first one saved'}. Do a few more and you’ll see a trend.`:old.every(r=>better(val(now),val(r)))?'Your best yet.':cap(vs(val(now),usual(val,base))||'right on')+` your ${yard}.`;
+ const e=Math.min(5,Math.floor(L.length/2)),of=view=='all'?'':view=='reg'?' regular':` ‘${tagName(view)}’`,rm=mean((A.some(r=>has(r,'reg'))?A.filter(r=>has(r,'reg')):[{}]).map(r=>r.t?val(r):0));
+ const groups=[['reg','Regular'],...used].map(([v,n])=>[v,n,A.filter(r=>has(r,v))]).filter(g=>g[2].length);
+ page(T.name,`<button class="bk">All tools</button>${banner()}${now?`<div class="now"><h3>${M.fmt(val(now))}</h3><p>${T.under?`${cap(T.under)}. `:''}${says}</p>${T.more?.(now,x)||''}</div>`:`<p>${T.how}</p>`}
+ ${guest?(T.log.length?`<p>Score to beat: <b>${M.fmt((M.low?Math.min:Math.max)(...T.log.map(val)))}</b></p>`:'')+(now?'<button class="bk" id="tmine">That was me, save it to my scores</button>':''):`<div><p class="soft">${now?'Tag that session':'Tag this session'}</p>${tagChips(now?now.g||[]:tags)}</div>`}
  <button class="big" id="tgo">${now?'Go again':'Start'}</button>
- ${L.length?`<dl>${[...T.stats(L),['Sessions',L.length]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
- <h3>Your progress</h3>${g==null?'':`<p>Your last ${e} sessions averaged ${gk?M.cmp(gk,M.low?g>0:g<0):'the same as'} your first ${e}.</p>`}${T.metrics.length>1?`<div class="md">${T.metrics.map((q,i)=>`<button data-by="${i}">${q.name}</button>`).join('')}</div>`:''}<div id="tch"></div><p class="soft" id="tsel" aria-live="polite"></p>
- <details><summary>Every session</summary><ul>${[...L].reverse().slice(0,200).map(r=>`<li><span>${day(r.t)}, ${clock(r.t)}<small>${T.row(r)}</small></span><b>${M.fmt(val(r))}</b></li>`).join('')}</ul></details>`:''}
+ ${A.length?`${used.length?`<div><p class="soft">Show</p>${chips([['all','Everything'],...groups],v=>v==view,'view')}</div>`:''}<dl>${[...T.stats(L),['Sessions',L.length]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
+ <h3>${guest?'This visit':'Your progress'}</h3>${e<3?'':`<p>Your last ${e}${of} sessions averaged ${vs(usualOf(L.slice(-e),val),usualOf(L.slice(0,e),val))||'the same as'} your first ${e}.</p>`}${T.metrics.length>1?`<div class="md">${T.metrics.map((q,i)=>`<button data-by="${i}">${q.name}</button>`).join('')}</div>`:''}<div id="tch"></div><p class="soft" id="tsel" aria-live="polite"></p>
+ ${used.length&&groups.length>1?`<h3>By tag</h3><ul>${groups.map(([v,n,G])=>`<li><span>${n}<small>${pl(G.length,'session')}${v!='reg'&&groups[0][0]=='reg'?`, ${vs(usualOf(G,val),rm)||'the same as'} regular`:''}</small></span><b>${M.fmt(usualOf(G,val))}</b></li>`).join('')}</ul><p class="soft">Averages. A few sessions can be a fluke, so give each tag a handful.</p>`:''}
+ <details><summary>Every session</summary><ul>${[...L].reverse().slice(0,200).map(r=>`<li><span>${line(T,r)}</span><b>${M.fmt(val(r))}</b></li>`).join('')}</ul></details>${guest?'':'<button class="bk" id="tsc">Manage scores</button>'}`:''}
  <p class="soft">${T.note}</p>`);
- B.querySelector('.bk').onclick=menu;$('tgo').onclick=T.go;if(!L.length)return;
+ B.querySelector('.bk').onclick=menu;$('tgo').onclick=T.go;unguest(()=>home(T));
+ B.querySelectorAll('[data-tag]').forEach(b=>b.onclick=()=>{tags=flip(now?now.g||[]:tags,b.dataset.tag);if(now)setTags(now,tags);again()});B.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;again()});
+ if($('tsc'))$('tsc').onclick=()=>scores(T.id);if($('tmine'))$('tmine').onclick=()=>{setGuest(false);T.log.push(now);keep();home(T,now,x)};if(!L.length)return;
  const show=()=>{B.querySelectorAll('[data-by]').forEach(b=>b.setAttribute('aria-pressed',T.metrics[b.dataset.by]==m));chart(L.slice(-30),m)};B.querySelectorAll('[data-by]').forEach(b=>b.onclick=()=>{m=T.metrics[b.dataset.by];show()});show();on(window,'resize',show)}
+const usualOf=(L,f)=>mean(L.map(f)),line=(T,r)=>`${day(r.t)}, ${clock(r.t)}<small>${[tagText(r),T.row(r)].filter(Boolean).join(' · ')}</small>`;
+
+/* ---------- the score manager: look through saved scores, change their tags, or take some out ---------- */
+function scores(id,open,gone,lim=50){const T=tool(id)||TOOLS.find(t=>t.log.length)||TOOLS[0],M=T.metrics[0],L=T.log,go=(o,g,l=lim)=>{const y=D.scrollTop;scores(T.id,o,g,l);D.scrollTop=y};
+ page('Manage scores',`<button class="bk">Back</button><p>Change the tags on a score, or remove one that shouldn’t count.</p>${chips(TOOLS.map(t=>[t.id,`${t.name} (${t.log.length})`]),v=>v==T.id,'tool')}${gone?`<div class="gu" role="status"><p>Removed ${M.fmt(M.f(gone.r))}.</p><button data-undo>Undo</button></div>`:''}
+ ${L.length?`<ul class="sc">${L.map((r,i)=>[r,i]).reverse().slice(0,lim).map(([r,i])=>`<li><span><b>${M.fmt(M.f(r))}</b><br>${line(T,r)}</span><button data-e="${i}" aria-expanded="${r==open}">Tags</button><button data-x="${i}">Remove</button>${r==open?tagChips(r.g||[]):''}</li>`).join('')}</ul>${L.length>lim?'<button class="bk" data-more>Show more</button>':''}`:'<p class="soft">No saved scores here yet.</p>'}`);
+ B.querySelector('.bk').onclick=()=>id?home(T):menu();const all=(q,f)=>B.querySelectorAll(q).forEach(b=>b.onclick=()=>f(b.dataset));
+ all('[data-tool]',d=>scores(d.tool));all('[data-e]',d=>go(L[d.e]==open?null:L[d.e],gone));all('[data-x]',d=>{const i=+d.x,[r]=L.splice(i,1);keep();go(null,{r,i})});all('[data-tag]',d=>{setTags(open,flip(open.g||[],d.tag));go(open,gone)});
+ all('[data-undo]',()=>{L.splice(gone.i,0,gone.r);keep();go(null)});all('[data-more]',()=>go(open,gone,lim+100))}
 
 /* the last 30 sessions, oldest on the left. Touch or drag to read one */
 function chart(L,m){const el=$('tch'),W=el.clientWidth,H=190,V=L.map(m.f),l=38,r=16,t=14,b=26;if(!W)return;
@@ -126,7 +152,7 @@ let POOL=null;const pool=()=>POOL??=topics.filter(t=>t.cards&&t.draw&&!t.eq&&t.l
  const intro=t.intro.replace(/ (Slide|Set|Sweep|Move|Guess|Tap|Tilt|Go|Grow|Give|Travel|Turn|Clean|Press|Pick|Step|Blow|Dig|Whisk|Run|Switch|Slow|Listen|Notice|Compare|Try|Add water|Change|Here)\b[^.]{0,75}\.$/,''),c=[['',intro],...t.cards,['',t.use]],has=new Set(roots(c.map(p=>p[1]).join(' ')));
  return{id:t.id,name:t.name,c,w:[t.name,...c.flat()].join(' ').split(/\s+/).filter(Boolean).length,q:t.quiz.filter(q=>{const a=roots(q[1]);return a.length&&a.every(w=>has.has(w))})}}).filter(t=>t.q.length>1);
 /* never read here first, then not opened in the feed, then the ones read longest ago */
-function two(){const L=tool('read').log,last={};L.forEach((r,i)=>r.ids?.forEach(k=>last[k]=i+1));[...tries].forEach(k=>last[k]??=L.length+1);let seen=[];try{seen=JSON.parse(localStorage.getItem('inside-things-seen'))||[]}catch{}const met=new Set(seen.map(k=>k.split(':')[0]));
+function two(){const L=logOf(tool('read')),last={};L.forEach((r,i)=>r.ids?.forEach(k=>last[k]=i+1));[...tries].forEach(k=>last[k]??=L.length+1);let seen=[];try{seen=JSON.parse(localStorage.getItem('inside-things-seen'))||[]}catch{}const met=new Set(seen.map(k=>k.split(':')[0]));
  return shuf(pool()).sort((a,b)=>(last[a.id]||0)-(last[b.id]||0)||met.has(a.id)-met.has(b.id)).slice(0,2)}
 const MAX=1000,tries=new Set();/* read but not counted, so they don't come straight back */
 function read(){const P=two(),w=P[0].w+P[1].w;let i=0,took=0,ok=0;P.forEach(p=>tries.add(p.id));page('Speed reading','<div id="rd"></div>');const R=$('rd'),go=watch();
@@ -135,5 +161,8 @@ function read(){const P=two(),w=P[0].w+P[1].w;let i=0,took=0,ok=0;P.forEach(p=>t
   R.querySelectorAll('.op').forEach(b=>b.onclick=()=>{const r=b.dataset.k=='1';if(r)ok++;R.querySelectorAll('.op').forEach(o=>{o.disabled=true;if(o.dataset.k=='1'){o.classList.add('y');o.innerHTML=TICK+o.innerHTML}});if(!r){b.classList.add('n');b.innerHTML=CROSS+b.innerHTML;shake(b)}$('mp').textContent=(r?'Yes. ':'Not quite. ')+q[4];const g=R.querySelector('.big');g.hidden=false;g.focus({preventScroll:true});g.scrollIntoView({block:'nearest'})});R.querySelector('.big').onclick=()=>ask(n+1)};
  const end=()=>{const v=Math.round(w/took*6e4),fast=v>MAX;if(ok>2&&!fast)return finish('read',{w,ms:Math.round(took),ok,ids:P.map(p=>p.id)});R.innerHTML=`<h3>Not counted this time</h3><p>${fast?`That works out at ${v} words a minute, which is too fast to have read it all. Anything over ${MAX} isn’t saved.`:`You got ${ok} of 4 right, and it takes 3. You read at ${v} words a minute, so try going a little slower.`}</p><button class="big">Go again</button><button class="bk">Back to scores</button>`;R.querySelector('.big').onclick=read;R.querySelector('.bk').onclick=()=>home(tool('read'))};text()}
 
-$('trn').onclick=()=>{menu();D.showModal();D.scrollTop=0};$('tx').onclick=()=>D.close();D.addEventListener('close',()=>{clear();D.classList.remove('trial');B.innerHTML=''});
+/* for the rest of the app. stats is saved scores only, never a guest's */
+const show=f=>{fresh();if(!D.open)D.showModal();f()};
+window.__train={open:id=>{const T=tool(id);show(T?()=>home(T):menu)},scores:id=>show(()=>{setGuest(false);scores(id)}),stats:()=>TOOLS.map(t=>{const s=t.log.length?t.stats(t.log)[0]:null;return{id:t.id,name:t.name,label:s?.[0]??'',best:s?String(s[1]):null,sessions:t.log.length}})};
+$('trn')?.addEventListener('click',()=>window.__train.open());$('tx').onclick=()=>D.close();D.addEventListener('close',()=>{clear();D.classList.remove('trial');B.innerHTML=''});
 }

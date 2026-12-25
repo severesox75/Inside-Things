@@ -23,7 +23,7 @@ const numpad=f=>{press(B.querySelector('.np'),'[data-n]',b=>f(b.dataset.n));on(D
 
 /* ---------- the menu ----------
    metrics: what can be charted. f reads it from a record, fmt writes it out, cmp puts a difference into words, low means lower is better
-   stats: three boxes. row: the small print for one session. go: starts a session, which ends with home(tool, record) */
+   stats: three boxes. row: the small print for one session. go: starts a session, which calls save(id, record) as soon as it's over, then home(tool, record) */
 const FAST=100/* a reaction quicker than this is most likely a guess, so the player is asked */,ms=v=>Math.round(v)+' ms',fastest=r=>Math.min(...r.v),wpm=r=>r.w/r.ms*6e4,best=(f,L)=>Math.max(...L.map(f)),usual=(f,L)=>mean(L.slice(-5).map(f));
 const span=(w)=>[{name:'Longest',f:r=>r.n,fmt:v=>pl(one(v),w),cmp:(d,up)=>`${pl(d,w)} ${up?'longer':'shorter'} than`}];
 const TOOLS=[
@@ -46,7 +46,9 @@ const TOOLS=[
  metrics:[{name:'Words a minute',f:wpm,fmt:v=>`${Math.round(v)} words a minute`,cmp:(d,up)=>`${pl(Math.round(d),'word')} a minute ${up?'faster':'slower'} than`,dp:0}],stats:L=>[['Fastest',Math.round(best(wpm,L))+' a min'],['Last 5 average',Math.round(usual(wpm,L))]],row:r=>`${r.w} words in ${Math.round(r.ms/1000)} s, ${r.ok} of 4 right`,under:'',
  more:r=>`<p>${r.w} words in ${Math.round(r.ms/1000)} seconds, with ${r.ok} of 4 questions right.</p>`,go:()=>read()}];
 for(const t of TOOLS)t.log=S[t.id]=(Array.isArray(S[t.id])?S[t.id]:[]).filter(r=>r&&r.t&&t.valid(r));
-const tool=id=>TOOLS.find(t=>t.id==id),finish=(id,rec,x)=>{const T=tool(id);rec.t=used=Date.now();if(guest)guest[id].push(rec);else{if(tags.length)rec.g=[...tags];T.log.push(rec);keep()}home(T,rec,x)};
+const tool=id=>TOOLS.find(t=>t.id==id),SEE='Tap to see how you went',
+/* save runs the moment a session is over, before any "see how you went" screen, so closing there can't lose it. Then show the record with home */
+save=(id,rec)=>{rec.t=used=Date.now();if(guest)guest[id].push(rec);else{if(tags.length)rec.g=[...tags];tool(id).log.push(rec);keep()}return rec};
 
 /* ---------- tags and guest mode ----------
    tags is what the next session gets. guest holds a visitor's scores, in memory only, or null when the owner is playing.
@@ -100,16 +102,16 @@ function chart(L,m){const el=$('tch'),W=el.clientWidth,H=190,V=L.map(m.f),l=38,r
 /* ---------- reaction time ----------
    Times run from the frame that lights up to the moment the finger lands, not to when it lifts */
 function react(){const N=5,SLOW=2000;page('Reaction time','<button id="pad" aria-live="assertive"></button><div class="pk" hidden><button data-k="y">Count it</button><button data-k="n">It was a guess</button></div>',1);
- const P=$('pad'),K=B.querySelector('.pk'),got=[];let quick=0,st='',t0=0,timer=0,raf=0,used=false,shown=0;
+ const P=$('pad'),K=B.querySelector('.pk'),got=[];let rec=null,quick=0,st='',t0=0,timer=0,raf=0,used=false,shown=0;
  const stop=()=>{clearTimeout(timer);cancelAnimationFrame(raf)},put=(s,big,small)=>{st=s;P.className=s;K.hidden=s!='ask';shown=performance.now();P.innerHTML=`<small>Try ${Math.min(N,got.length+(s=='done'?0:1))} of ${N}</small>${s=='miss'?CROSS:''}<b>${big}</b><span>${small}</span>`};
  const wait=()=>{stop();put('wait','Wait','Tap when it lights up');timer=setTimeout(()=>{raf=requestAnimationFrame(()=>{put('go','Tap','');t0=performance.now();timer=setTimeout(()=>put('miss','Missed it','No tap came. Tap to try that one again.'),SLOW)})},1500+Math.random()*3000)};
- const count=v=>{got.push(v);put('done',ms(v),got.length<N?'Tap for the next one':'Tap to see how you went')};
+ const count=v=>{got.push(v);if(got.length==N)rec=save('react',{v:got});put('done',ms(v),got.length<N?'Tap for the next one':guest?SEE:'Saved. '+SEE)};
  /* true if this tap was part of the test, so the click that follows it is ignored */
  const land=e=>{if(st!='wait'&&st!='go')return false;const n=performance.now(),at=Math.abs(n-e.timeStamp)<1000?e.timeStamp:n,v=Math.round(at-t0),go=st=='go';stop();
   if(!go||v<=0)put('miss','Too soon','It hadn’t lit up yet. Tap to try again.');else if(v<FAST){quick=v;put('ask',ms(v),'That’s faster than most people can react. Was it a real reaction?')}else count(v);return true};
  K.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(st!='ask'||performance.now()-shown<250)return;P.focus({preventScroll:true});if(b.dataset.k=='y')count(quick);else wait()});
  P.onpointerdown=e=>{if(e.isPrimary&&!e.button)used=land(e)};P.onkeydown=e=>{if(e.key!=' '&&e.key!='Enter')return;if(e.repeat)return e.preventDefault();used=land(e)};
- P.onclick=()=>{if(used){used=false;return}if(st=='wait'||st=='go'||st=='ask'||performance.now()-shown<250)return;if(got.length<N)return wait();finish('react',{v:got})};
+ P.onclick=()=>{if(used){used=false;return}if(st=='wait'||st=='go'||st=='ask'||performance.now()-shown<250)return;if(!rec)return wait();home(tool('react'),rec)};
  /* leaving the app mid-try would ruin the time */
  on(document,'visibilitychange',()=>{if(document.hidden&&(st=='wait'||st=='go')){stop();put('miss','Paused','Tap to try that one again.')}});
  bye.push(stop);wait();P.focus({preventScroll:true})}
@@ -117,7 +119,7 @@ function react(){const N=5,SLOW=2000;page('Reaction time','<button id="pad" aria
 /* ---------- the two memory games ----------
    Both go up by one each time, starting at 3, and stop after two misses at the same length. round(n) sets one up */
 function ladder(id,round){let n=3,miss=0,top=0;const next=()=>round(n);
- return{next,right(){top=n;n++;miss=0;after(750,next)},wrong(){miss++;const b=$('mgo');b.hidden=false;b.textContent=miss<2?'Try another this long':'See how you went';b.onclick=()=>miss<2?next():finish(id,{n:top})}}}
+ return{next,right(){top=n;n++;miss=0;after(750,next)},wrong(){miss++;const rec=miss<2?null:save(id,{n:top}),b=$('mgo');b.hidden=false;b.textContent=miss<2?'Try another this long':'See how you went';b.onclick=()=>rec?home(tool(id),rec):next()}}}
 function num(){page('Number memory',`<div class="ar"><small id="mh"></small><div id="mn" aria-live="assertive"></div><p id="mp"></p><button class="big" id="mgo" hidden></button></div>${PAD}`,1);
  const N=$('mn'),NP=B.querySelector('.np');let num='',typed='',st='';
  const fit=n=>{N.style.fontSize=Math.max(24,Math.min(76,Math.floor((Math.min(innerWidth,640)-40)/n/.64)))+'px'},cells=(s,f=()=>'')=>[...s].map((c,i)=>`<i class="${f(c,i)}">${c}</i>`).join('');
@@ -143,7 +145,7 @@ function sum(){const LEN=60;page('Mental maths',`<div class="ar"><div class="tm"
  let q=null,typed='',bad=false,ok=0,x=0,over=false;const slips=[],go=watch(),A=$('sa');
  const draw=()=>{A.className=bad?'bad':'';A.innerHTML=(bad?CROSS:'')+(typed||'&nbsp;');$('mp').textContent=bad?'Wrong. Type again.':''},ask=()=>{let n;do n=sumFor(ok);while(q&&n[0]==q[0]);q=n;typed='';bad=false;$('sq').textContent=q[0];$('sr').innerHTML=TICK+ok+' right';draw()};
  numpad(k=>{if(over)return;if(bad){typed='';bad=false}typed=k=='x'?typed.slice(0,-1):typed+k;const w=String(q[1]);if(typed==w){ok++;return ask()}if(typed.length>=w.length){bad=true;x++;const s=`${q[0]} = ${q[1]}`;if(!slips.includes(s))slips.push(s)}draw();if(bad)shake(A)});
- const tick=()=>{const left=LEN-go()/1000;if(left<=0){over=true;return finish('sum',{n:ok,x},slips)}$('sl2').textContent=Math.ceil(left)+' s';B.querySelector('.br i').style.width=left/LEN*100+'%'},iv=setInterval(tick,100);bye.push(()=>clearInterval(iv));ask();tick()}
+ const tick=()=>{const left=LEN-go()/1000;if(left<=0){over=true;return home(tool('sum'),save('sum',{n:ok,x}),slips)}$('sl2').textContent=Math.ceil(left)+' s';B.querySelector('.br i').style.width=left/LEN*100+'%'},iv=setInterval(tick,100);bye.push(()=>clearInterval(iv));ask();tick()}
 
 /* ---------- speed reading ----------
    Uses the app's own topics. A question is only asked if every main word of its answer is in the text, so it can be answered from the reading alone */
@@ -157,11 +159,11 @@ let POOL=null;const pool=()=>POOL??=topics.filter(t=>t.cards&&t.draw&&!t.eq&&t.l
 function two(){const L=logOf(tool('read')),last={};L.forEach((r,i)=>r.ids?.forEach(k=>last[k]=i+1));[...tries].forEach(k=>last[k]??=L.length+1);let seen=[];try{seen=JSON.parse(localStorage.getItem('inside-things-seen'))||[]}catch{}const met=new Set(seen.map(k=>k.split(':')[0]));
  return shuf(pool()).sort((a,b)=>(last[a.id]||0)-(last[b.id]||0)||met.has(a.id)-met.has(b.id)).slice(0,2)}
 const MAX=1000,tries=new Set();/* read but not counted, so they don't come straight back */
-function read(){const P=two(),w=P[0].w+P[1].w;let i=0,took=0,ok=0;P.forEach(p=>tries.add(p.id));page('Speed reading','<div id="rd"></div>');const R=$('rd'),go=watch();
+function read(){const P=two(),w=P[0].w+P[1].w;let i=0,took=0,ok=0,rec=null;const pace=()=>Math.round(w/took*6e4);P.forEach(p=>tries.add(p.id));page('Speed reading','<div id="rd"></div>');const R=$('rd'),go=watch();
  const text=()=>{const p=P[i];D.scrollTop=0;R.innerHTML=`<p class="soft">Topic ${i+1} of 2</p><h3>${p.name}</h3>${p.c.map(([h,t])=>`${h?`<h4>${h}</h4>`:''}<p>${t}</p>`).join('')}<button class="big">${i?'Done reading':'Next topic'}</button>`;R.querySelector('.big').onclick=()=>{if(!i){i=1;return text()}took=go();ask(0)}};
  const Q=P.flatMap(p=>shuf(p.q).slice(0,2).map(q=>[p,q])),ask=n=>{D.scrollTop=0;if(n==4)return end();const[p,q]=Q[n];R.innerHTML=`<p class="soft">Question ${n+1} of 4 · ${p.name}</p><h3>${q[0]}</h3>${shuf([1,2,3]).map(k=>`<button class="op" data-k="${k}">${q[k]}</button>`).join('')}<p id="mp" aria-live="polite"></p><button class="big" hidden>${n<3?'Next question':'See how you went'}</button>`;
-  R.querySelectorAll('.op').forEach(b=>b.onclick=()=>{const r=b.dataset.k=='1';if(r)ok++;R.querySelectorAll('.op').forEach(o=>{o.disabled=true;if(o.dataset.k=='1'){o.classList.add('y');o.innerHTML=TICK+o.innerHTML}});if(!r){b.classList.add('n');b.innerHTML=CROSS+b.innerHTML;shake(b)}$('mp').textContent=(r?'Yes. ':'Not quite. ')+q[4];const g=R.querySelector('.big');g.hidden=false;g.focus({preventScroll:true});g.scrollIntoView({block:'nearest'})});R.querySelector('.big').onclick=()=>ask(n+1)};
- const end=()=>{const v=Math.round(w/took*6e4),fast=v>MAX;if(ok>2&&!fast)return finish('read',{w,ms:Math.round(took),ok,ids:P.map(p=>p.id)});R.innerHTML=`<h3>Not counted this time</h3><p>${fast?`That works out at ${v} words a minute, which is too fast to have read it all. Anything over ${MAX} isn’t saved.`:`You got ${ok} of 4 right, and it takes 3. You read at ${v} words a minute, so try going a little slower.`}</p><button class="big">Go again</button><button class="bk">Back to scores</button>`;R.querySelector('.big').onclick=read;R.querySelector('.bk').onclick=()=>home(tool('read'))};text()}
+  R.querySelectorAll('.op').forEach(b=>b.onclick=()=>{const r=b.dataset.k=='1';if(r)ok++;if(n==3&&ok>2&&pace()<=MAX)rec=save('read',{w,ms:Math.round(took),ok,ids:P.map(p=>p.id)});R.querySelectorAll('.op').forEach(o=>{o.disabled=true;if(o.dataset.k=='1'){o.classList.add('y');o.innerHTML=TICK+o.innerHTML}});if(!r){b.classList.add('n');b.innerHTML=CROSS+b.innerHTML;shake(b)}$('mp').textContent=(r?'Yes. ':'Not quite. ')+q[4];const g=R.querySelector('.big');g.hidden=false;g.focus({preventScroll:true});g.scrollIntoView({block:'nearest'})});R.querySelector('.big').onclick=()=>ask(n+1)};
+ const end=()=>{const v=pace(),fast=v>MAX;if(rec)return home(tool('read'),rec);R.innerHTML=`<h3>Not counted this time</h3><p>${fast?`That works out at ${v} words a minute, which is too fast to have read it all. Anything over ${MAX} isn’t saved.`:`You got ${ok} of 4 right, and it takes 3. You read at ${v} words a minute, so try going a little slower.`}</p><button class="big">Go again</button><button class="bk">Back to scores</button>`;R.querySelector('.big').onclick=read;R.querySelector('.bk').onclick=()=>home(tool('read'))};text()}
 
 /* for the rest of the app. stats is saved scores only, never a guest's */
 const show=f=>{fresh();if(!D.open)D.showModal();f()};

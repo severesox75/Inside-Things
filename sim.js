@@ -27,6 +27,10 @@ function Ci(x,y,r,f,s,w=1.2){X2.beginPath();X2.arc(x,y,Math.max(0,r),0,TAU);if(f
 function Pl(p,c=g.i,w=1.2,close,f){if(!p.length)return;X2.beginPath();p.forEach((q,i)=>i?X2.lineTo(q[0],q[1]):X2.moveTo(q[0],q[1]));if(close)X2.closePath();if(f){X2.fillStyle=f;X2.fill()}if(c){X2.strokeStyle=c;X2.lineWidth=w;X2.lineJoin='round';X2.stroke()}}
 function Fn(f,a,b,c=g.i,w=1.6,st=1){const p=[];for(let x=a;x<=b+1e-6;x+=st)p.push([x,f(x)]);Pl(p,c,w);return p}
 function Tx(s,x,y,z=9,al='center',c=g.i){X2.font=`600 ${Math.max(z,13/g.k)}px Barlow,sans-serif`;X2.textAlign=al;X2.textBaseline='middle';X2.fillStyle=c;X2.fillText(s,x,y)}
+/* a label that must stay readable: drawn last, on top of everything, kept inside the stage, with an outline in the background colour */
+const LATE=[];
+function Tb(s,x,y,z=9,al='center',c=g.i){X2.font=`600 ${Math.max(z,13/g.k)}px Barlow,sans-serif`;const w=X2.measureText(s).width,l=al=='center'?w/2:al=='right'?w:0,r=w-l,m=g.X-2;LATE.push([s,Math.max(-m+l,Math.min(m-r,x)),y,z,al,c])}
+function late(){if(!LATE.length)return;X2.save();for(const a of LATE.splice(0)){X2.globalAlpha=1;X2.font=`600 ${Math.max(a[3],13/g.k)}px Barlow,sans-serif`;X2.textAlign=a[4];X2.textBaseline='middle';X2.lineJoin='round';X2.lineWidth=3.4;X2.strokeStyle=g.f;X2.strokeText(a[0],a[1],a[2]);Tx(...a)}X2.restore()}
 function Ar(x,y,x1,y1,c=g.i,w=1.6,h=5){const a=Math.atan2(y1-y,x1-x);if(Math.hypot(x1-x,y1-y)<.5)return;Ln(x,y,x1-Math.cos(a)*h*.7,y1-Math.sin(a)*h*.7,c,w);Pl([[x1,y1],[x1-h*Math.cos(a-.45),y1-h*Math.sin(a-.45)],[x1-h*Math.cos(a+.45),y1-h*Math.sin(a+.45)]],0,0,1,c)}
 function Rc(x,y,w,h,f,s,lw=1.2){if(f){X2.fillStyle=f;X2.fillRect(x,y,w,h)}if(s){X2.strokeStyle=s;X2.lineWidth=lw;X2.strokeRect(x,y,w,h)}}
 /* small pixel picture, rebuilt only when `go` is true, then stretched to x,y,w,h */

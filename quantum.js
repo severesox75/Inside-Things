@@ -15,7 +15,7 @@ K('quantum light',1,'double-slit','Double slit',"One particle at a time, yet the
  let p=-95;for(const y of[-v,v]){Rc(-37,p,4,y-4-p,g.i);p=y+4}Rc(-37,p,4,95-p,g.i);Ci(-88,0,5,a);Tx('source',-88,14);
  const e=(t*1.4)%1;Ci(-83+46*e,0,1.8,a);if(s.w)for(const y of S)Ci(-26,y,4,b);
  Rc(60,-92,30,184,Q(.12));for(const h of s.h)Ci(h[0],h[1],.9,c);const m=Math.max(...s.bin,1);Pl(s.bin.map((n,i)=>[58-26*n/m,-88+i*4.5]),a,1.6);
- Tx(s.w?'detector on: tap to remove':'tap to watch the slits',-20,-90,8)});
+ Tb(s.w?'detector on: tap to remove':'tap to watch the slits',-20,-90,8)});
 
 K('quantum light',1,'photoelectric','Photoelectric effect',"Dim blue light can do what blinding red light can't.",
 "Shine light on metal and electrons can pop out. Below a certain colour none come out, however bright the light is. That told Einstein light arrives in packets.",
@@ -58,7 +58,7 @@ K('quantum',2,'particle-in-a-box','Particle in a box',"Trap a particle and its e
 ["In state 2, the particle is never found…","in the exact middle","just beside the left wall","near the right","The wave crosses zero there."]],
 ["Number of humps",1,6,2],(g,s)=>{const n=Math.round(g.v),w=140,psi=x=>Math.sin(n*Math.PI*(x+70)/w),c=Math.cos(g.t*(1+n*.6));
  const p=[[-70,40]];for(let x=-70;x<=70;x+=1)p.push([x,40-50*psi(x)**2]);p.push([70,40]);Pl(p,0,0,1,Q(.22));Fn(x=>40-46*psi(x)*c,-70,70,g.a,2.4);
- Ln(-70,-75,-70,60,g.i,4);Ln(70,-75,70,60,g.i,4);Ln(-70,40,70,40,Q(.6));for(let k=1;k<=6;k++){Ln(82,60-k*k*3.7,96,60-k*k*3.7,k==n?g.a:Q(.5),k==n?3:1.2)}Tx('energy',84,72,8);Tx(`energy = ${n*n} × the lowest`,-5,86)});
+ Ln(-70,-75,-70,60,g.i,4);Ln(70,-75,70,60,g.i,4);Ln(-70,40,70,40,Q(.6));for(let k=1;k<=6;k++){Ln(82,60-k*k*3.7,96,60-k*k*3.7,k==n?g.a:Q(.5),k==n?3:1.2)}Tx('energy',84,72,8);Tb(`energy = ${n*n} × the lowest`,-5,86)});
 
 K('quantum',2,'uncertainty','Uncertainty principle',"Pin down where, and you lose how fast.",
 "A particle can't have an exact position and an exact momentum at once. It isn't clumsy measuring. A short sharp wave simply has no single wavelength, and wavelength is momentum.",
@@ -128,7 +128,7 @@ K('quantum computing',3,'grover','Quantum search',"Finding one box in a million 
 ["What makes the wrong answers go away?","Waves cancelling","Checking them one by one","Deleting data","Interference shrinks their amplitudes."]],
 ["Rounds",0,8,3],(g,s)=>{const n=Math.round(g.v),N=16,th=Math.asin(1/4),A=Math.sin((2*n+1)*th),B=Math.cos((2*n+1)*th)/Math.sqrt(15);s.h??=new Array(N).fill(.25);
  s.h=s.h.map((h,i)=>mix(h,i==10?A:B,1-Math.exp(-g.dt*6)));Ln(-96,25,96,25,Q(.6));s.h.forEach((h,i)=>{const x=-94+i*11.8;Rc(x,h>0?25-h*95:25,9.4,Math.abs(h)*95,i==10?g.a:g.c)});Tx('prize',-94+10*11.8+5,-82,8,'center',g.a);
- Tx(`chance of finding it: ${fmt(100*A*A)}%`,0,72);Tx('height is the wave, chance is height squared',0,88,8)});
+ Tb(`chance of finding it: ${fmt(100*A*A)}%`,0,72);Tb('height is the wave, chance is height squared',0,88,8)});
 
 K('quantum',3,'entanglement','Entanglement',"Two particles, one shared answer.",
 "Make a pair of linked photons and send them apart. Test both the same way and they always agree. Test at different angles and they agree more often than any hidden instructions could allow.",
@@ -182,7 +182,7 @@ K('quantum',3,'path-integral','Every path at once',"Light tries every route. Nea
 ["What does the arrow's total length tell you?","The chance of arriving","The time taken to travel","The distance","Square its length to get the probability."]],
 ["Quantumness",1,10,4],(g,s)=>{const q=g.v,N=41,A=[-85,-30],B=[85,-30];let sx=0,sy=0;const pts=[[0,0]],W=(g.t*.25)%1;for(let k=0;k<N;k++){const u=(k-20)/20,ph=u*u*42/q,h=u*58;const al=Math.exp(-ph*ph/5);Pl(range(25,i=>{const f=i/24;return[mix(A[0],B[0],f),A[1]+h*Math.sin(Math.PI*f)]}),al>.4?g.a:Q(.18),al>.4?1.4:.8);
   sx+=Math.cos(ph)*4.2;sy+=Math.sin(ph)*4.2;pts.push([sx,sy])}
- Ci(...A,5,g.c);Ci(...B,5,g.c);Tx('A',-95,-30);Tx('B',95,-30);const mx=sx/2,my=sy/2,o=p=>[p[0]-mx,62+my-p[1]];pts.slice(1).forEach((p,k)=>Ln(...o(pts[k]),...o(p),Math.abs(k-20)<Math.sqrt(q)*4.4?g.a:Q(.7),2));Ar(...o(pts[0]),...o(pts[N]),g.b,2.4);Tx('all the arrows added up',0,95,8)});
+ Ci(...A,5,g.c);Ci(...B,5,g.c);Tx('A',-95,-30);Tx('B',95,-30);const mx=sx/2,my=sy/2,o=p=>[p[0]-mx,62+my-p[1]];pts.slice(1).forEach((p,k)=>Ln(...o(pts[k]),...o(p),Math.abs(k-20)<Math.sqrt(q)*4.4?g.a:Q(.7),2));Ar(...o(pts[0]),...o(pts[N]),g.b,2.4);Tb('all the arrows added up',0,95,8)});
 
 K('quantum',2,'decoherence','Schrödinger\'s cat',"Why you never see a cat that's both.",
 "In theory, a cat linked to a quantum event becomes a blend of alive and dead. In practice, every air molecule that bumps into it carries off information, and the blend is ruined almost instantly.",

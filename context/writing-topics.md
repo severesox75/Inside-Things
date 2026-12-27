@@ -9,7 +9,7 @@ add('noise-cancelling','Noise-cancelling headphones',{tags:'machines music waves
  cards:[["Why voices still get through","A plane's drone repeats, so it's easy to copy in time. Speech changes too fast."],
         ["Started on a flight","Amar Bose sketched the idea in 1978 after a noisy trip home."]],
  use:"Luxury cars do this through their speakers to hush the road.",
- eq:["formula","what it means in words"],                       // optional
+ eq:["formula","what it means in words"],                       // needed if there is any maths, plus steps in maths-why.js
  quiz:[["How do they cancel noise?","By playing the opposite wave","By filling your ear with loud music","With thick lead walls","Push plus pull is nothing."],
        /* two more: question, RIGHT, wrong, wrong, why */],
  scene:scene.wave({ /* see scenes.md */ })});

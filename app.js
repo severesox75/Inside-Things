@@ -7,6 +7,8 @@ const SUB=[['','Everything'],['psychology','Psychology'],['earth','Earth'],['ai'
 const items=[...machines,...topics];
 /* every topic becomes a list of cards; `key` is what gets remembered as explored */
 items.forEach(m=>{m.cs=m.deck?m.deck.map((c,i)=>({h:c[0],p:c[1],key:m.id+':c'+i})):m.draw?[['The idea',m.intro],...m.cards,...(m.eq?[['The maths',m.eq[1],m.eq[0]]]:[]),['In practice',m.use]].map((c,i)=>({h:c[0],p:c[1],eq:c[2],key:m.id+':c'+i})):[{h:'How it works',p:m.intro},...m.parts.map(p=>({h:p[1],p:p[2],key:m.id+':'+p[0]})),{h:'Worth knowing',p:m.fact}];m.keys=m.cs.filter(c=>c.key).map(c=>c.key);
+ /* the steps behind the equation (maths-why.js) follow it, or go before the last card if there's no equation. No key either */
+ if(WHY[m.id]){const n=WHY[m.id].length,at=m.eq?m.cs.findIndex(c=>c.eq)+1:m.cs.length-1;m.cs.splice(at,0,...WHY[m.id].map(([eq,p],i)=>({h:(m.eq?'Working it out':'The maths')+(n>1?`, ${i+1} of ${n}`:''),p,eq,key:null})))}
  /* picture guide cards from guide.js go straight after the idea. No key, so adding one never changes how much counts as done */
  if(GUIDE[m.id])m.cs.splice(1,0,...GUIDE[m.id].map(([h,p,at])=>({h,p,go:typeof at=='number'?at:null,draw:typeof at=='function'?at:null})));
  /* a country's flag sits next to its capital. It has no key, so it doesn't change how much counts as done */
